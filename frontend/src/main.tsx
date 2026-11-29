@@ -1,7 +1,6 @@
 import '@fontsource/inter-tight/400.css';
 import '@fontsource/inter-tight/500.css';
 import '@fontsource/inter-tight/600.css';
-import '@fontsource/instrument-serif/400.css';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 

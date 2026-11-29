@@ -4,14 +4,33 @@ import { expect, test } from '@playwright/test';
 
 const SAMPLE_CSV = path.resolve(import.meta.dirname, '../issues.csv');
 const SAMPLE_CSV_ROWS = 8;
+const E2E_SITES = [
+  ['Site-101', 'US'],
+  ['Site-202', 'EU'],
+  ['Site-303', 'UK'],
+  ['Site-404', 'JP'],
+  ['Site-999', 'US'],
+] as const;
 
 test('create, find, resolve, import, count and delete issues', async ({ page }) => {
   const title = `E2E issue ${Date.now()}`;
 
   await page.goto('/');
+  await page.getByRole('link', { name: 'Admin' }).click();
+  for (const [name, location] of E2E_SITES) {
+    await page.getByTestId('site-name').fill(name);
+    await page.getByTestId('site-location').click();
+    await page.getByRole('option', { name: location, exact: true }).click();
+    await page.getByTestId('site-add').click();
+    await expect(page.getByTestId('site-row').filter({ hasText: name })).toHaveCount(1);
+  }
+
+  await page.getByRole('link', { name: 'Issues' }).click();
+  await page.getByTestId('create-open').click();
   await page.getByTestId('create-title').fill(title);
   await page.getByTestId('create-description').fill('Created by the end-to-end test');
-  await page.getByTestId('create-site').fill('Site-999');
+  await page.getByTestId('create-site').click();
+  await page.getByRole('option', { name: 'Site-999' }).click();
   await page.getByTestId('create-severity').click();
   await page.getByRole('option', { name: 'Major' }).click();
   await page.getByTestId('create-submit').click();

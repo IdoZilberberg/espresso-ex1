@@ -31,3 +31,11 @@ Applies to every document in this repo (README, docs, notes, PR descriptions). T
 3. Use one term per concept. Do not switch between synonyms (for example "frontend" and "UI").
 4. Avoid idioms and unexplained jargon. Explain an abbreviation on first use.
 5. A PR description starts with the ticket link, then a summary of no more than 50 words.
+
+## Links to files
+
+Make every mention of a file or folder in the repo a clickable link.
+
+1. In chat: a Markdown link with a path relative to the repo root, for example `[AI_NOTES.md](AI_NOTES.md)`. For a line, add `#L42`.
+2. In `.md` files: a Markdown link with a path relative to the file that holds the link, for example `[AI_NOTES.md](../AI_NOTES.md)` from `docs/`. Do not use line anchors; they go stale.
+3. Do not link files that git ignores (they are missing in a new clone), glob patterns, or text inside code blocks.

@@ -7,10 +7,12 @@ import { HealthController } from './health.controller.js';
 import { IssuesController } from './issues.controller.js';
 import { IssuesService } from './issues.service.js';
 import { PrismaService } from './prisma.service.js';
+import { SitesController } from './sites.controller.js';
+import { SitesService } from './sites.service.js';
 
 @Module({
-  controllers: [HealthController, IssuesController],
-  providers: [PrismaService, IssuesService],
+  controllers: [HealthController, IssuesController, SitesController],
+  providers: [PrismaService, IssuesService, SitesService],
 })
 export class AppModule {}
 

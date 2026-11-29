@@ -2,9 +2,15 @@ import { z } from 'zod';
 
 export const SEVERITIES = ['minor', 'major', 'critical'] as const;
 export const STATUSES = ['open', 'in_progress', 'resolved'] as const;
+export const SORT_FIELDS = ['id', 'title', 'site', 'severity', 'status', 'createdAt'] as const;
+export const SORT_DIRECTIONS = ['asc', 'desc'] as const;
+export const LOCATIONS = ['US', 'UK', 'EU', 'JP'] as const;
 
 export type TSeverity = (typeof SEVERITIES)[number];
 export type TStatus = (typeof STATUSES)[number];
+export type TSortField = (typeof SORT_FIELDS)[number];
+export type TSortDirection = (typeof SORT_DIRECTIONS)[number];
+export type TLocation = (typeof LOCATIONS)[number];
 
 export const TITLE_MAX_LENGTH = 200;
 export const DESCRIPTION_MAX_LENGTH = 5000;
@@ -15,11 +21,15 @@ export const MAX_PAGE_SIZE = 100;
 const requiredText = (maxLength: number): z.ZodString =>
   z.string().trim().min(1, 'Required').max(maxLength);
 
-const issueFields = {
+const issueTextFields = {
   title: requiredText(TITLE_MAX_LENGTH),
   description: requiredText(DESCRIPTION_MAX_LENGTH),
-  site: requiredText(SITE_MAX_LENGTH),
   severity: z.enum(SEVERITIES),
+};
+
+const issueFields = {
+  ...issueTextFields,
+  siteId: z.number({ error: 'Required' }).int().positive(),
 };
 
 export const issueCreateSchema = z.object({
@@ -43,9 +53,18 @@ export const issueListQuerySchema = z.object({
   severity: z.enum(SEVERITIES).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+  sortBy: z.enum(SORT_FIELDS).default('createdAt'),
+  sortDir: z.enum(SORT_DIRECTIONS).default('desc'),
 });
 
-export const csvIssueRowSchema = issueCreateSchema.extend({
+export const siteCreateSchema = z.object({
+  name: requiredText(SITE_MAX_LENGTH),
+  location: z.enum(LOCATIONS),
+});
+
+export const csvIssueRowSchema = z.object({
+  ...issueTextFields,
+  site: requiredText(SITE_MAX_LENGTH),
   status: z.preprocess(blankToUndefined, z.enum(STATUSES).default('open')),
   createdAt: z.preprocess(
     blankToUndefined,
@@ -61,11 +80,19 @@ export type TIssueUpdate = z.infer<typeof issueUpdateSchema>;
 export type TIssueListQuery = z.input<typeof issueListQuerySchema>;
 export type TIssueListParams = z.output<typeof issueListQuerySchema>;
 export type TCsvIssueRow = z.infer<typeof csvIssueRowSchema>;
+export type TSiteCreate = z.infer<typeof siteCreateSchema>;
+
+export type TSite = {
+  id: number;
+  name: string;
+  location: TLocation;
+};
 
 export type TIssue = {
   id: number;
   title: string;
   description: string;
+  siteId: number;
   site: string;
   severity: TSeverity;
   status: TStatus;
@@ -88,11 +115,13 @@ export type TIssueStats = {
 export type TImportRowError = {
   row: number;
   errors: ReadonlyArray<string>;
+  csvLine: string;
 };
 
 export type TImportResult = {
   imported: number;
   rejected: ReadonlyArray<TImportRowError>;
+  csvHeader: string;
 };
 
 export type TApiError = {

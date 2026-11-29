@@ -21,11 +21,27 @@ enum Status {
   resolved
 }
 
+enum Location {
+  US
+  UK
+  EU
+  JP
+}
+
+model Site {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  location  Location
+  createdAt DateTime @default(now())
+  issues    Issue[]
+}
+
 model Issue {
   id          Int      @id @default(autoincrement())
   title       String
   description String
-  site        String
+  siteId      Int
+  site        Site     @relation(fields: [siteId], references: [id])
   severity    Severity
   status      Status   @default(open)
   createdAt   DateTime @default(now())
@@ -34,4 +50,5 @@ model Issue {
   @@index([status])
   @@index([severity])
   @@index([createdAt])
+  @@index([siteId])
 }

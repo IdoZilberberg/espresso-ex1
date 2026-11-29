@@ -1,18 +1,34 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-import type { TIssue } from '#shared';
+import type { TIssue, TSite } from '#shared';
 
-import { useTestApp } from './helpers.js';
+import { createSites, useTestApp } from './helpers.js';
+
+const UNKNOWN_SITE_ID = 999999;
+const FIRST_SITE_ID_IN_A_NEW_DATABASE = 1;
 
 const validIssue = {
   title: 'Missing consent form',
   description: 'Consent form not in file for patient 003',
-  site: 'Site-101',
+  siteId: FIRST_SITE_ID_IN_A_NEW_DATABASE,
   severity: 'major',
 };
 
 describe('issues CRUD', () => {
-  const { http } = useTestApp();
+  const { app, http } = useTestApp();
+  let otherSite: TSite;
+
+  beforeAll(async () => {
+    const [site101, site202] = await createSites(app(), [
+      { name: 'Site-101', location: 'US' },
+      { name: 'Site-202', location: 'EU' },
+    ]);
+    if (site101?.id !== FIRST_SITE_ID_IN_A_NEW_DATABASE || !site202) {
+      throw new Error('Test setup expected Site-101 to get id 1 in a new database');
+    }
+    otherSite = site202;
+  });
+
   const createIssue = async (body: object = validIssue): Promise<TIssue> => {
     const response = await http().post('/api/issues').send(body);
     return response.body as TIssue;
@@ -22,7 +38,7 @@ describe('issues CRUD', () => {
     it('creates an issue with status open and ISO dates', async () => {
       const response = await http().post('/api/issues').send(validIssue);
       expect(response.status).toBe(201);
-      expect(response.body).toMatchObject({ ...validIssue, status: 'open' });
+      expect(response.body).toMatchObject({ ...validIssue, site: 'Site-101', status: 'open' });
       expect(typeof response.body.id).toBe('number');
       expect(new Date(response.body.createdAt).toISOString()).toBe(response.body.createdAt);
       expect(new Date(response.body.updatedAt).toISOString()).toBe(response.body.updatedAt);
@@ -39,11 +55,11 @@ describe('issues CRUD', () => {
     });
 
     it.each([
-      ['empty body', {}, ['title', 'description', 'site', 'severity']],
+      ['empty body', {}, ['title', 'description', 'siteId', 'severity']],
       ['blank title', { ...validIssue, title: '   ' }, ['title']],
       ['title too long', { ...validIssue, title: 'x'.repeat(201) }, ['title']],
       ['description too long', { ...validIssue, description: 'x'.repeat(5001) }, ['description']],
-      ['site too long', { ...validIssue, site: 'x'.repeat(101) }, ['site']],
+      ['siteId as a site name', { ...validIssue, siteId: 'Site-101' }, ['siteId']],
       ['bad severity', { ...validIssue, severity: 'huge' }, ['severity']],
       ['bad status', { ...validIssue, status: 'closed' }, ['status']],
       ['title is a number', { ...validIssue, title: 5 }, ['title']],
@@ -54,6 +70,15 @@ describe('issues CRUD', () => {
       const paths = response.body.details.map((detail: { path: string }) => detail.path);
       expect(paths.sort()).toEqual([...expectedPaths].sort());
       expect(typeof response.body.details[0].message).toBe('string');
+    });
+
+    it('rejects an unknown siteId with 400', async () => {
+      const response = await http()
+        .post('/api/issues')
+        .send({ ...validIssue, siteId: UNKNOWN_SITE_ID });
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({ statusCode: 400, error: 'Bad Request' });
+      expect(response.body.message).toContain(String(UNKNOWN_SITE_ID));
     });
 
     it('rejects malformed JSON with 400 in the API error shape', async () => {
@@ -109,6 +134,23 @@ describe('issues CRUD', () => {
       });
       expect(response.body.updatedAt > created.updatedAt).toBe(true);
       expect(response.body.createdAt).toBe(created.createdAt);
+    });
+
+    it('moves an issue to another site', async () => {
+      const created = await createIssue();
+      const response = await http()
+        .patch(`/api/issues/${created.id}`)
+        .send({ siteId: otherSite.id });
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ siteId: otherSite.id, site: 'Site-202' });
+    });
+
+    it('rejects a move to an unknown site with 400', async () => {
+      const created = await createIssue();
+      const response = await http()
+        .patch(`/api/issues/${created.id}`)
+        .send({ siteId: UNKNOWN_SITE_ID });
+      expect(response.status).toBe(400);
     });
 
     it('returns 404 when missing', async () => {

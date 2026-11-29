@@ -21,7 +21,7 @@ export const theme = createTheme({
   autoContrast: true,
   black: '#111111',
   fontFamily: "'Inter Tight', system-ui, sans-serif",
-  headings: { fontFamily: "'Instrument Serif', Georgia, serif", fontWeight: '400' },
+  headings: { fontFamily: "'Inter Tight', system-ui, sans-serif", fontWeight: '600' },
   defaultRadius: 'md',
   components: {
     Button: Button.extend({ defaultProps: { radius: 'xl' } }),

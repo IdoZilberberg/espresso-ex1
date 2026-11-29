@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type request from 'supertest';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { TImportResult, TIssueListResponse } from '#shared';
 
-import { useTestApp } from './helpers.js';
+import { createSites, useTestApp } from './helpers.js';
 
 const HEADER = 'title,description,site,severity,status,createdAt';
 const SAMPLE_CSV_PATH = path.resolve(import.meta.dirname, '../../issues.csv');
@@ -13,7 +13,17 @@ const BYTE_ORDER_MARK = String.fromCharCode(0xfeff);
 const ONE_MEGABYTE = 1024 * 1024;
 
 describe('POST /api/issues/import', () => {
-  const { http } = useTestApp();
+  const { app, http } = useTestApp();
+
+  beforeAll(async () => {
+    await createSites(app(), [
+      { name: 'Site-1', location: 'US' },
+      { name: 'Site-101', location: 'US' },
+      { name: 'Site-202', location: 'EU' },
+      { name: 'Site-303', location: 'UK' },
+      { name: 'Site-404', location: 'JP' },
+    ]);
+  });
 
   const upload = (content: string | Buffer, fieldName = 'file'): request.Test =>
     http()
@@ -28,7 +38,7 @@ describe('POST /api/issues/import', () => {
     const before = (await listAll()).total;
     const response = await upload(fs.readFileSync(SAMPLE_CSV_PATH));
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ imported: 8, rejected: [] });
+    expect(response.body).toEqual({ imported: 8, rejected: [], csvHeader: HEADER });
     const after = await listAll();
     expect(after.total - before).toBe(8);
     const imported = after.items.find((item) => item.title === 'Missing consent form');
@@ -39,7 +49,7 @@ describe('POST /api/issues/import', () => {
   it('uses defaults when status and createdAt are empty', async () => {
     const csv = `${HEADER}\nNo extras,Some text,Site-1,minor,,\n`;
     const response = await upload(csv);
-    expect(response.body).toEqual({ imported: 1, rejected: [] });
+    expect(response.body).toEqual({ imported: 1, rejected: [], csvHeader: HEADER });
     const created = (await listAll()).items.find((item) => item.title === 'No extras');
     expect(created?.status).toBe('open');
     expect(Date.now() - new Date(created?.createdAt ?? 0).getTime()).toBeLessThan(60_000);
@@ -66,6 +76,29 @@ describe('POST /api/issues/import', () => {
     expect((await listAll()).total - before).toBe(2);
   });
 
+  it('rejects a row whose site is not in the Site table, and returns its CSV line', async () => {
+    const unknownSiteLine = 'Unknown site row,Text,Site-999,minor,open,';
+    const csv = [HEADER, 'Known site row,Text,Site-101,minor,open,', unknownSiteLine].join('\n');
+    const response = await upload(csv);
+    expect(response.body).toEqual({
+      imported: 1,
+      rejected: [
+        {
+          row: 3,
+          errors: ['site: Unknown site "Site-999". Add it on the Admin page first.'],
+          csvLine: unknownSiteLine,
+        },
+      ],
+      csvHeader: HEADER,
+    });
+  });
+
+  it('returns the CSV line of a rejected row without its line ending', async () => {
+    const badLine = 'Bad,Text,Site-1,huge,open,';
+    const response = await upload(`${HEADER}\r\n${badLine}\r\n`);
+    expect(response.body.rejected[0].csvLine).toBe(badLine);
+  });
+
   it('counts the line of a row after a multi-line quoted field', async () => {
     const csv = [
       HEADER,
@@ -87,13 +120,13 @@ describe('POST /api/issues/import', () => {
   it('accepts a file with only a header', async () => {
     const response = await upload(`${HEADER}\n`);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ imported: 0, rejected: [] });
+    expect(response.body).toEqual({ imported: 0, rejected: [], csvHeader: HEADER });
   });
 
   it('accepts a byte order mark and Windows line endings', async () => {
     const csv = `${BYTE_ORDER_MARK}${HEADER}\r\nWindows,Text,Site-1,minor,open,\r\n`;
     const response = await upload(csv);
-    expect(response.body).toEqual({ imported: 1, rejected: [] });
+    expect(response.body).toEqual({ imported: 1, rejected: [], csvHeader: HEADER });
   });
 
   it('imports nothing when every row is bad', async () => {

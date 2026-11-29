@@ -16,8 +16,8 @@
 
 .brandName {
   font-family: var(--mantine-font-family-headings);
-  font-size: 1.75rem;
-  font-weight: 400;
+  font-size: 1.5rem;
+  font-weight: 600;
   color: var(--mantine-color-black);
 }
 
@@ -27,6 +27,17 @@
   font-weight: 500;
   color: #5f5e5d;
   text-decoration: none;
+}
+
+.nav {
+  flex: 1;
+}
+
+.adminLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .navLink:hover {

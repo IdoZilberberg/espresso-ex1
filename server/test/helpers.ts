@@ -8,6 +8,8 @@ import Database from 'better-sqlite3';
 import request from 'supertest';
 import { afterAll, beforeAll } from 'vitest';
 
+import type { TSite, TSiteCreate } from '#shared';
+
 import { AppModule, configureApp } from '../src/app.module.js';
 
 const MIGRATIONS_DIR = path.resolve(import.meta.dirname, '../../db/migrations');
@@ -49,4 +51,19 @@ export const useTestApp = (): {
   });
 
   return { app: () => app, http: () => request(app.getHttpServer()) };
+};
+
+export const createSites = async (
+  app: INestApplication,
+  sites: ReadonlyArray<TSiteCreate>,
+): Promise<TSite[]> => {
+  const created: TSite[] = [];
+  for (const site of sites) {
+    const response = await request(app.getHttpServer()).post('/api/sites').send(site);
+    if (response.status !== 201) {
+      throw new Error(`Creating site ${site.name} failed with ${response.status}`);
+    }
+    created.push(response.body as TSite);
+  }
+  return created;
 };

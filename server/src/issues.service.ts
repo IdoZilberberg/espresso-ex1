@@ -3,7 +3,6 @@ import { parse } from 'csv-parse/sync';
 
 import { SEVERITIES, STATUSES, csvIssueRowSchema } from '#shared';
 import type {
-  TCsvIssueRow,
   TImportResult,
   TImportRowError,
   TIssue,
@@ -12,13 +11,17 @@ import type {
   TIssueListResponse,
   TIssueStats,
   TIssueUpdate,
+  TSortDirection,
 } from '#shared';
 
 import { Prisma } from './generated/prisma/client.js';
-import type { Issue } from './generated/prisma/client.js';
 import { PrismaService } from './prisma.service.js';
 
 const REQUIRED_COLUMNS = ['title', 'description', 'site', 'severity'] as const;
+const NEWEST_FIRST: Prisma.IssueOrderByWithRelationInput[] = [
+  { createdAt: 'desc' },
+  { id: 'desc' },
+];
 
 type TParsedLine = {
   record: Record<string, string | undefined>;
@@ -26,10 +29,19 @@ type TParsedLine = {
   raw: string;
 };
 
-const countNewlines = (text: string): number => text.split('\n').length - 1;
+type TParsedFile = { header: string[]; lines: TParsedLine[] };
 
-const toIssueDto = (issue: Issue): TIssue => ({
+const WITH_SITE = { site: true } as const;
+type TIssueWithSite = Prisma.IssueGetPayload<{ include: typeof WITH_SITE }>;
+
+const countNewlines = (text: string): number => text.split('\n').length - 1;
+const withoutLineEnding = (text: string): string => text.replace(/[\r\n]+$/, '');
+const unknownSiteMessage = (siteName: string): string =>
+  `site: Unknown site "${siteName}". Add it on the Admin page first.`;
+
+const toIssueDto = (issue: TIssueWithSite): TIssue => ({
   ...issue,
+  site: issue.site.name,
   createdAt: issue.createdAt.toISOString(),
   updatedAt: issue.updatedAt.toISOString(),
 });
@@ -39,28 +51,68 @@ export class IssuesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(input: TIssueCreate): Promise<TIssue> {
-    const issue = await this.prisma.issue.create({ data: input });
+    await this.assertSiteExists(input.siteId);
+    const issue = await this.prisma.issue.create({ data: input, include: WITH_SITE });
     return toIssueDto(issue);
   }
 
+  private async assertSiteExists(siteId: number): Promise<void> {
+    const site = await this.prisma.site.findUnique({ where: { id: siteId } });
+    if (!site) throw new BadRequestException(`Site ${siteId} not found`);
+  }
+
   async list(query: TIssueListParams): Promise<TIssueListResponse> {
-    const { q, status, severity, page, pageSize } = query;
+    const { q, status, severity, page, pageSize, sortBy, sortDir } = query;
     const matchingIds = q ? await this.findIdsByTitle(q) : undefined;
     const where: Prisma.IssueWhereInput = {
       ...(matchingIds ? { id: { in: matchingIds } } : {}),
       ...(status ? { status } : {}),
       ...(severity ? { severity } : {}),
     };
+    const skip = (page - 1) * pageSize;
+    const isRankSort = sortBy === 'severity' || sortBy === 'status';
+    const isUniqueOrderSort = sortBy === 'id' || sortBy === 'createdAt';
+    const primaryOrder: Prisma.IssueOrderByWithRelationInput =
+      sortBy === 'site' ? { site: { name: sortDir } } : { [sortBy]: sortDir };
+    const orderBy: Prisma.IssueOrderByWithRelationInput[] = isUniqueOrderSort
+      ? [primaryOrder, { id: sortDir }]
+      : [primaryOrder, ...NEWEST_FIRST];
     const [items, total] = await Promise.all([
-      this.prisma.issue.findMany({
-        where,
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        skip: (page - 1) * pageSize,
-        take: pageSize,
-      }),
+      isRankSort
+        ? this.findPageByRank(where, sortBy, sortDir, skip, pageSize)
+        : this.prisma.issue.findMany({ where, orderBy, skip, take: pageSize, include: WITH_SITE }),
       this.prisma.issue.count({ where }),
     ]);
     return { items: items.map(toIssueDto), total, page, pageSize };
+  }
+
+  // SQLite stores enums as text, so ORDER BY would sort them alphabetically
+  // (critical < major < minor). We sort by the order of the shared constants instead.
+  // This reads id, severity and status of every matching row; fine for a trial-sized log.
+  private async findPageByRank(
+    where: Prisma.IssueWhereInput,
+    sortBy: 'severity' | 'status',
+    sortDir: TSortDirection,
+    skip: number,
+    take: number,
+  ): Promise<TIssueWithSite[]> {
+    const rows = await this.prisma.issue.findMany({
+      where,
+      select: { id: true, severity: true, status: true },
+      orderBy: NEWEST_FIRST,
+    });
+    const rankOf = (row: (typeof rows)[number]): number =>
+      sortBy === 'severity' ? SEVERITIES.indexOf(row.severity) : STATUSES.indexOf(row.status);
+    const direction = sortDir === 'asc' ? 1 : -1;
+    const pageIds = rows
+      .sort((a, b) => (rankOf(a) - rankOf(b)) * direction)
+      .slice(skip, skip + take)
+      .map((row) => row.id);
+    const issues = await this.prisma.issue.findMany({
+      where: { id: { in: pageIds } },
+      include: WITH_SITE,
+    });
+    return pageIds.flatMap((id) => issues.find((issue) => issue.id === id) ?? []);
   }
 
   // Prisma's `contains` becomes SQL LIKE, which treats % and _ in the search text as wildcards.
@@ -89,13 +141,18 @@ export class IssuesService {
   }
 
   async findOne(id: number): Promise<TIssue> {
-    const issue = await this.prisma.issue.findUnique({ where: { id } });
+    const issue = await this.prisma.issue.findUnique({ where: { id }, include: WITH_SITE });
     if (!issue) throw new NotFoundException(`Issue ${id} not found`);
     return toIssueDto(issue);
   }
 
   async update(id: number, input: TIssueUpdate): Promise<TIssue> {
-    const issue = await this.prisma.issue.update({ where: { id }, data: input });
+    if (input.siteId !== undefined) await this.assertSiteExists(input.siteId);
+    const issue = await this.prisma.issue.update({
+      where: { id },
+      data: input,
+      include: WITH_SITE,
+    });
     return toIssueDto(issue);
   }
 
@@ -104,33 +161,38 @@ export class IssuesService {
   }
 
   async importCsv(content: Buffer): Promise<TImportResult> {
-    const lines = this.parseLines(content);
-    const validRows: TCsvIssueRow[] = [];
+    const { header, lines } = this.parseLines(content);
+    const sites = await this.prisma.site.findMany({ select: { id: true, name: true } });
+    const siteIdByName = new Map(sites.map((site) => [site.name, site.id]));
+    const validRows: Prisma.IssueUncheckedCreateInput[] = [];
     const rejected: TImportRowError[] = [];
 
     for (const { record, info, raw } of lines) {
       // csv-parse reports the line where a record ends; quoted fields can span several lines.
       const row = info.lines - countNewlines(raw.trimEnd());
+      const csvLine = withoutLineEnding(raw);
       const parsed = csvIssueRowSchema.safeParse(record);
-      if (parsed.success) {
-        validRows.push(parsed.data);
+      if (!parsed.success) {
+        const errors = parsed.error.issues.map(
+          (issue) => `${issue.path.join('.') || 'row'}: ${issue.message}`,
+        );
+        rejected.push({ row, errors, csvLine });
         continue;
       }
-      const errors = parsed.error.issues.map(
-        (issue) => `${issue.path.join('.') || 'row'}: ${issue.message}`,
-      );
-      rejected.push({ row, errors });
+      const { site, createdAt = new Date(), ...fields } = parsed.data;
+      const siteId = siteIdByName.get(site);
+      if (siteId === undefined) {
+        rejected.push({ row, errors: [unknownSiteMessage(site)], csvLine });
+        continue;
+      }
+      validRows.push({ ...fields, siteId, createdAt, updatedAt: createdAt });
     }
 
-    await this.prisma.$transaction(
-      validRows.map(({ createdAt = new Date(), ...fields }) =>
-        this.prisma.issue.create({ data: { ...fields, createdAt, updatedAt: createdAt } }),
-      ),
-    );
-    return { imported: validRows.length, rejected };
+    await this.prisma.$transaction(validRows.map((data) => this.prisma.issue.create({ data })));
+    return { imported: validRows.length, rejected, csvHeader: header.join(',') };
   }
 
-  private parseLines(content: Buffer): TParsedLine[] {
+  private parseLines(content: Buffer): TParsedFile {
     if (content.toString('utf8').trim() === '') {
       throw new BadRequestException('The file is empty');
     }
@@ -155,6 +217,6 @@ export class IssuesService {
     if (missing.length > 0) {
       throw new BadRequestException(`Missing required columns: ${missing.join(', ')}`);
     }
-    return lines;
+    return { header, lines };
   }
 }

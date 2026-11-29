@@ -30,7 +30,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `npx vite frontend --configLoader native --port ${E2E_WEB_PORT} --strictPort`,
+      command: `npx vite frontend --configLoader native --port ${E2E_WEB_PORT} --strictPort --bypass-lock`,
       cwd: ROOT_DIR,
       url: `http://localhost:${E2E_WEB_PORT}`,
       env: { API_TARGET: `http://localhost:${E2E_API_PORT}` },

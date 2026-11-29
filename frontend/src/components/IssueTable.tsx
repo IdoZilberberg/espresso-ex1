@@ -1,18 +1,48 @@
-import { Badge, Button, Group, Table } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Button,
+  Group,
+  Table,
+  Tooltip,
+  UnstyledButton,
+  VisuallyHidden,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconX } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { JSX } from 'react';
 
-import type { TIssue } from '#shared';
+import type { TIssue, TSortDirection, TSortField } from '#shared';
 
 import { useUpdateIssue } from '../api/issueQueries';
 import { SEVERITY_META, STATUS_META } from '../labels';
 import { DeleteIssueModal } from './DeleteIssueModal';
 import { IssueForm } from './IssueForm';
 
-type TProps = { issues: ReadonlyArray<TIssue> };
+export type TSort = { sortBy: TSortField; sortDir: TSortDirection };
 
-export const IssueTable = ({ issues }: TProps): JSX.Element => {
+export const DEFAULT_SORT: TSort = { sortBy: 'severity', sortDir: 'desc' };
+
+const SORT_ICON_SIZE = 14;
+const SORT_ICONS = { asc: IconArrowUp, desc: IconArrowDown } as const;
+const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const;
+const COLUMNS: ReadonlyArray<{ field: TSortField; label: string }> = [
+  { field: 'id', label: 'ID' },
+  { field: 'title', label: 'Title' },
+  { field: 'site', label: 'Site' },
+  { field: 'severity', label: 'Severity' },
+  { field: 'status', label: 'Status' },
+  { field: 'createdAt', label: 'Created' },
+];
+
+type TProps = {
+  issues: ReadonlyArray<TIssue>;
+  sort: TSort;
+  onSortChange: (sort: TSort) => void;
+};
+
+export const IssueTable = ({ issues, sort, onSortChange }: TProps): JSX.Element => {
   const [editing, setEditing] = useState<TIssue | null>(null);
   const [deleting, setDeleting] = useState<TIssue | null>(null);
   const updateIssue = useUpdateIssue();
@@ -24,22 +54,59 @@ export const IssueTable = ({ issues }: TProps): JSX.Element => {
     );
   };
 
+  const isDefaultSort =
+    sort.sortBy === DEFAULT_SORT.sortBy && sort.sortDir === DEFAULT_SORT.sortDir;
+
+  const toggleSort = (field: TSortField): void => {
+    const isAscendingOnThisField = sort.sortBy === field && sort.sortDir === 'asc';
+    onSortChange({ sortBy: field, sortDir: isAscendingOnThisField ? 'desc' : 'asc' });
+  };
+
   return (
     <>
       <Table striped highlightOnHover data-testid="issues-table">
         <Table.Thead>
           <Table.Tr>
-            <Table.Th>Title</Table.Th>
-            <Table.Th>Site</Table.Th>
-            <Table.Th>Severity</Table.Th>
-            <Table.Th>Status</Table.Th>
-            <Table.Th>Created</Table.Th>
-            <Table.Th>Actions</Table.Th>
+            {COLUMNS.map(({ field, label }) => {
+              const isSorted = sort.sortBy === field;
+              const SortIcon = isSorted ? SORT_ICONS[sort.sortDir] : IconArrowsSort;
+              const ariaSort = isSorted ? ARIA_SORT[sort.sortDir] : undefined;
+              return (
+                <Table.Th key={field} aria-sort={ariaSort}>
+                  <Group gap={4} wrap="nowrap">
+                    <UnstyledButton onClick={() => toggleSort(field)} data-testid={`sort-${field}`}>
+                      <Group gap={4} wrap="nowrap">
+                        {label}
+                        <SortIcon size={SORT_ICON_SIZE} opacity={isSorted ? 1 : 0.4} />
+                      </Group>
+                    </UnstyledButton>
+                    {field === 'id' && (
+                      <Tooltip label="Default sort">
+                        <ActionIcon
+                          size="xs"
+                          variant="subtle"
+                          color="gray"
+                          aria-label="Default sort"
+                          disabled={isDefaultSort}
+                          onClick={() => onSortChange(DEFAULT_SORT)}
+                        >
+                          <IconX size={SORT_ICON_SIZE} />
+                        </ActionIcon>
+                      </Tooltip>
+                    )}
+                  </Group>
+                </Table.Th>
+              );
+            })}
+            <Table.Th>
+              <VisuallyHidden>Actions</VisuallyHidden>
+            </Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
           {issues.map((issue) => (
             <Table.Tr key={issue.id} data-testid="issue-row">
+              <Table.Td>{issue.id}</Table.Td>
               <Table.Td>{issue.title}</Table.Td>
               <Table.Td>{issue.site}</Table.Td>
               <Table.Td>
@@ -54,7 +121,7 @@ export const IssueTable = ({ issues }: TProps): JSX.Element => {
               </Table.Td>
               <Table.Td>{new Date(issue.createdAt).toLocaleString()}</Table.Td>
               <Table.Td>
-                <Group gap="xs" wrap="nowrap">
+                <Group gap="xs" wrap="nowrap" justify="flex-end">
                   <Button
                     size="xs"
                     variant="default"

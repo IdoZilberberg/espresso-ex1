@@ -1,5 +1,16 @@
-import { Alert, Group, Loader, Pagination, Select, Stack, Text, TextInput } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Group,
+  Loader,
+  Pagination,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
+import { IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { JSX } from 'react';
 
@@ -9,22 +20,27 @@ import type { TSeverity, TStatus } from '#shared';
 import { useIssueList } from '../api/issueQueries';
 import { ImportCsvButton } from '../components/ImportCsvButton';
 import { IssueForm } from '../components/IssueForm';
-import { IssueTable } from '../components/IssueTable';
+import { DEFAULT_SORT, IssueTable } from '../components/IssueTable';
+import type { TSort } from '../components/IssueTable';
 import { SEVERITY_OPTIONS, STATUS_OPTIONS, pickOption } from '../labels';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const ALL_VALUE = 'all';
 const ALL_OPTION = { value: ALL_VALUE, label: 'All' };
+const BUTTON_ICON_SIZE = 16;
 
 export const IssuesPage = (): JSX.Element => {
   const [searchText, setSearchText] = useState('');
   const [status, setStatus] = useState<TStatus | undefined>();
   const [severity, setSeverity] = useState<TSeverity | undefined>();
+  const [sort, setSort] = useState<TSort>(DEFAULT_SORT);
+  const [isCreating, setIsCreating] = useState(false);
   const [pageState, setPageState] = useState({ filterKey: '', page: 1 });
   const [debouncedSearch] = useDebouncedValue(searchText.trim(), SEARCH_DEBOUNCE_MS);
 
-  const filterKey = `${debouncedSearch}|${status ?? ''}|${severity ?? ''}`;
+  const filterKey = `${debouncedSearch}|${status ?? ''}|${severity ?? ''}|${sort.sortBy}|${sort.sortDir}`;
   const page = pageState.filterKey === filterKey ? pageState.page : 1;
+  const hasFilters = searchText !== '' || status !== undefined || severity !== undefined;
 
   const { data, error, isPending } = useIssueList({
     q: debouncedSearch,
@@ -32,13 +48,19 @@ export const IssuesPage = (): JSX.Element => {
     severity,
     page,
     pageSize: DEFAULT_PAGE_SIZE,
+    ...sort,
   });
 
   const pageCount = data ? Math.ceil(data.total / data.pageSize) : 0;
 
+  const clearFilters = (): void => {
+    setSearchText('');
+    setStatus(undefined);
+    setSeverity(undefined);
+  };
+
   return (
     <Stack>
-      <IssueForm />
       <Group align="flex-end">
         <TextInput
           label="Search title"
@@ -63,8 +85,25 @@ export const IssuesPage = (): JSX.Element => {
           allowDeselect={false}
           onChange={(value) => setSeverity(pickOption(SEVERITIES, value))}
         />
+        <Button
+          variant="default"
+          disabled={!hasFilters}
+          onClick={clearFilters}
+          data-testid="filter-clear"
+        >
+          Clear
+        </Button>
         <ImportCsvButton />
+        <Button
+          ml="auto"
+          leftSection={<IconPlus size={BUTTON_ICON_SIZE} />}
+          onClick={() => setIsCreating(true)}
+          data-testid="create-open"
+        >
+          Create Issue
+        </Button>
       </Group>
+      {isCreating && <IssueForm onClose={() => setIsCreating(false)} />}
       {isPending && <Loader aria-label="Loading issues" />}
       {error && (
         <Alert color="red" role="alert">
@@ -72,7 +111,9 @@ export const IssuesPage = (): JSX.Element => {
         </Alert>
       )}
       {data && data.items.length === 0 && <Text c="dimmed">No issues found</Text>}
-      {data && data.items.length > 0 && <IssueTable issues={data.items} />}
+      {data && data.items.length > 0 && (
+        <IssueTable issues={data.items} sort={sort} onSortChange={setSort} />
+      )}
       {pageCount > 1 && (
         <Pagination
           total={pageCount}

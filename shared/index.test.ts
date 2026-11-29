@@ -5,12 +5,13 @@ import {
   issueCreateSchema,
   issueListQuerySchema,
   issueUpdateSchema,
+  siteCreateSchema,
 } from './index.ts';
 
 const VALID_CREATE = {
   title: 'Missing consent form',
   description: 'Consent form not in file for patient 003',
-  site: 'Site-101',
+  siteId: 1,
   severity: 'major',
 };
 
@@ -18,6 +19,11 @@ describe('issueCreateSchema', () => {
   it('defaults status to open', () => {
     const parsed = issueCreateSchema.parse(VALID_CREATE);
     expect(parsed.status).toBe('open');
+  });
+
+  it('reports a missing siteId as Required', () => {
+    const result = issueCreateSchema.safeParse({ ...VALID_CREATE, siteId: null });
+    expect(result.error?.issues[0]?.message).toBe('Required');
   });
 
   it('reports a blank text field as Required', () => {
@@ -34,7 +40,10 @@ describe('issueCreateSchema', () => {
     ['missing title', { ...VALID_CREATE, title: undefined }],
     ['blank title', { ...VALID_CREATE, title: '   ' }],
     ['missing description', { ...VALID_CREATE, description: undefined }],
-    ['missing site', { ...VALID_CREATE, site: undefined }],
+    ['missing siteId', { ...VALID_CREATE, siteId: undefined }],
+    ['siteId as text', { ...VALID_CREATE, siteId: 'Site-101' }],
+    ['siteId zero', { ...VALID_CREATE, siteId: 0 }],
+    ['siteId not whole', { ...VALID_CREATE, siteId: 1.5 }],
     ['unknown severity', { ...VALID_CREATE, severity: 'huge' }],
     ['unknown status', { ...VALID_CREATE, status: 'closed' }],
     ['title too long', { ...VALID_CREATE, title: 'x'.repeat(201) }],
@@ -62,8 +71,13 @@ describe('issueUpdateSchema', () => {
 });
 
 describe('issueListQuerySchema', () => {
-  it('applies paging defaults', () => {
-    expect(issueListQuerySchema.parse({})).toEqual({ page: 1, pageSize: 20 });
+  it('applies paging and sort defaults', () => {
+    expect(issueListQuerySchema.parse({})).toEqual({
+      page: 1,
+      pageSize: 20,
+      sortBy: 'createdAt',
+      sortDir: 'desc',
+    });
   });
 
   it('coerces query-string numbers', () => {
@@ -85,9 +99,30 @@ describe('issueListQuerySchema', () => {
   });
 });
 
+describe('siteCreateSchema', () => {
+  it('trims the name and keeps the location', () => {
+    expect(siteCreateSchema.parse({ name: ' Site-505 ', location: 'EU' })).toEqual({
+      name: 'Site-505',
+      location: 'EU',
+    });
+  });
+
+  it.each([
+    ['blank name', { name: '  ', location: 'US' }],
+    ['name too long', { name: 'x'.repeat(101), location: 'US' }],
+    ['missing location', { name: 'Site-505' }],
+    ['unknown location', { name: 'Site-505', location: 'FR' }],
+  ])('rejects %s', (_label, input) => {
+    expect(siteCreateSchema.safeParse(input).success).toBe(false);
+  });
+});
+
 describe('csvIssueRowSchema', () => {
   const VALID_ROW = {
-    ...VALID_CREATE,
+    title: 'Missing consent form',
+    description: 'Consent form not in file for patient 003',
+    site: 'Site-101',
+    severity: 'major',
     status: 'in_progress',
     createdAt: '2025-05-03T12:30:00Z',
   };

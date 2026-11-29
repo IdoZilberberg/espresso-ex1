@@ -62,10 +62,11 @@ describe('issue list and stats', () => {
 
   beforeAll(async () => {
     const prisma = app().get(PrismaService);
+    const site = await prisma.site.create({ data: { name: 'Site-1', location: 'US' } });
     for (const row of SEED_ROWS) {
       const createdAt = new Date(row.createdAt);
       await prisma.issue.create({
-        data: { ...row, createdAt, updatedAt: createdAt, description: 'd', site: 'Site-1' },
+        data: { ...row, createdAt, updatedAt: createdAt, description: 'd', siteId: site.id },
       });
     }
   });
@@ -114,6 +115,116 @@ describe('issue list and stats', () => {
     expect(body.total).toBe(expectedTitles.length);
   });
 
+  it.each([
+    [
+      'id asc',
+      '?sortBy=id&sortDir=asc',
+      [
+        'Missing Consent form',
+        'Late visit',
+        'Drug temp excursion',
+        'Unblinded email',
+        'CONSENT withdrawn',
+        '100% compliance gap',
+      ],
+    ],
+    [
+      'id desc',
+      '?sortBy=id&sortDir=desc',
+      [
+        '100% compliance gap',
+        'CONSENT withdrawn',
+        'Unblinded email',
+        'Drug temp excursion',
+        'Late visit',
+        'Missing Consent form',
+      ],
+    ],
+    [
+      'title asc',
+      '?sortBy=title&sortDir=asc',
+      [
+        '100% compliance gap',
+        'CONSENT withdrawn',
+        'Drug temp excursion',
+        'Late visit',
+        'Missing Consent form',
+        'Unblinded email',
+      ],
+    ],
+    [
+      'createdAt asc',
+      '?sortBy=createdAt&sortDir=asc',
+      [
+        'Missing Consent form',
+        '100% compliance gap',
+        'Late visit',
+        'Drug temp excursion',
+        'Unblinded email',
+        'CONSENT withdrawn',
+      ],
+    ],
+    [
+      'severity asc goes minor to critical, ties newest first',
+      '?sortBy=severity&sortDir=asc',
+      [
+        'CONSENT withdrawn',
+        'Late visit',
+        '100% compliance gap',
+        'Unblinded email',
+        'Missing Consent form',
+        'Drug temp excursion',
+      ],
+    ],
+    [
+      'severity desc goes critical to minor',
+      '?sortBy=severity&sortDir=desc',
+      [
+        'Drug temp excursion',
+        'Unblinded email',
+        'Missing Consent form',
+        'CONSENT withdrawn',
+        'Late visit',
+        '100% compliance gap',
+      ],
+    ],
+    [
+      'status asc follows the workflow open, in progress, resolved',
+      '?sortBy=status&sortDir=asc',
+      [
+        'CONSENT withdrawn',
+        'Drug temp excursion',
+        '100% compliance gap',
+        'Missing Consent form',
+        'Late visit',
+        'Unblinded email',
+      ],
+    ],
+    [
+      'severity sort with a filter',
+      '?sortBy=severity&sortDir=desc&status=open',
+      ['Drug temp excursion', 'Missing Consent form', 'CONSENT withdrawn', '100% compliance gap'],
+    ],
+  ])('sorts: %s', async (_name, query, expectedTitles) => {
+    const { status, body } = await list(query);
+    expect(status).toBe(200);
+    expect(titlesOf(body)).toEqual(expectedTitles);
+  });
+
+  it('paginates a severity sort without gaps or repeats', async () => {
+    const page1 = await list('?sortBy=severity&sortDir=desc&pageSize=4&page=1');
+    const page2 = await list('?sortBy=severity&sortDir=desc&pageSize=4&page=2');
+    expect([...titlesOf(page1.body), ...titlesOf(page2.body)]).toEqual([
+      'Drug temp excursion',
+      'Unblinded email',
+      'Missing Consent form',
+      'CONSENT withdrawn',
+      'Late visit',
+      '100% compliance gap',
+    ]);
+    expect(page2.body.total).toBe(6);
+  });
+
   it('paginates and reports the total of all matches', async () => {
     const page1 = await list('?pageSize=4&page=1');
     const page2 = await list('?pageSize=4&page=2');
@@ -134,6 +245,8 @@ describe('issue list and stats', () => {
     ['pageSize over max', '?pageSize=101'],
     ['bad status', '?status=closed'],
     ['bad severity', '?severity=huge'],
+    ['bad sortBy', '?sortBy=description'],
+    ['bad sortDir', '?sortDir=up'],
   ])('rejects %s with 400', async (_name, query) => {
     const { status, body } = await list(query);
     expect(status).toBe(400);
