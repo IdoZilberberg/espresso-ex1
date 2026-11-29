@@ -1,0 +1,44 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #f4f3ef;
+}
+
+.header {
+  border-bottom: 1px solid #e3e1dc;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+}
+
+.brandName {
+  font-family: var(--mantine-font-family-headings);
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--mantine-color-black);
+}
+
+.navLink {
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-weight: 500;
+  color: #5f5e5d;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  color: var(--mantine-color-black);
+}
+
+.navLink[aria-current='page'] {
+  background: var(--mantine-color-brand-4);
+  color: var(--mantine-color-black);
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+}

@@ -1,0 +1,22 @@
+.footer {
+  padding: 24px 16px 72px;
+  background: #111111;
+  color: #b3b6b4;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.link {
+  color: #eeedea;
+  font-size: inherit;
+}
+
+.disabled {
+  color: #5f5e5d;
+  cursor: not-allowed;
+}
+
+.buildInfo {
+  margin-top: 16px;
+  font-size: 10px;
+  color: #5f5e5d;
+}

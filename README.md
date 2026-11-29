@@ -89,6 +89,10 @@ curl localhost:3000/api/issues/stats
 
 CSV import: the header must have `title`, `description`, `site` and `severity`. `status` and `createdAt` are optional. Good rows are saved together in one transaction. Bad rows are skipped, and the response lists each one with its line number.
 
+## Styling
+
+Colours, fonts and radii are set once in the Mantine theme (`frontend/src/theme.ts`). Layout and look of our own components live in CSS modules (`*.module.css`) next to each component, so the TSX holds no inline styles. Fonts are npm packages (`@fontsource`), so the app makes no requests to outside servers.
+
 ## Choices and trade-offs
 
 1. **NestJS.** Modules, dependency injection and pipes give a clear structure that a team can grow. The cost is more boilerplate than a minimal framework.

@@ -21,6 +21,9 @@ describe('App navigation', () => {
     const user = userEvent.setup();
 
     expect(screen.getByText('Trial Issue Log')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Trial Issue Log logo' })).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Feedback' })).toBeInTheDocument();
     expect(await screen.findByTestId('create-submit')).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Dashboard' }));

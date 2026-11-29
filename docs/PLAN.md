@@ -122,6 +122,10 @@ This section lists every decision the developer made explicitly, for the homewor
 | U20 | 2026-11-29 | Do not commit yet. (Replaced by U22.) | Not stated. | I.4.10 |
 | U21 | 2026-11-29 | Add `npm run db:studio` (Prisma Studio, with a `file://` URL). | Not stated. | `package.json`, `README.md` |
 | U22 | 2026-11-29 | Commit all Phase I work directly to `master` and push. No feature branch. | Not stated. | I.4.10 |
+| U23 | 2026-11-29 | UI look: logo `img/hw-logo1.png`; theme similar to the company's site (colours, fonts); footer with About, Contact us (email), Privacy (coming soon), author line; a feedback widget that is a labelled demo; ISO 8601 build time at the very bottom, no build number. The company's name must not appear in the UI or in code, only in `.md` files. | The app looked ugly. | `frontend/` |
+| U24 | 2026-11-29 | Styling follows Mantine best practice: theme in `theme.ts`, CSS modules for our components. Replaces the request for CSS that is fully separate from the TSX. | Not stated. | `README.md` "Styling" |
+| U25 | 2026-11-29 | All assets offline: fonts from npm (`@fontsource`), no requests to outside servers. | Not stated. | `package.json` |
+| U26 | 2026-11-29 | Add "Future features" with a mobile app to `PRODUCT_NOTES.md`. | Not stated. | `PRODUCT_NOTES.md` |
 
 ---
 
