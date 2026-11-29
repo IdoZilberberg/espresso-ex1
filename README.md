@@ -28,6 +28,8 @@ npm run dev                    # API on :3000, UI on http://localhost:5173
 
 The frontend dev server forwards `/api` to the API, so open http://localhost:5173.
 
+If port 3000 or 5173 is busy, run `PORT=3001 API_TARGET=http://localhost:3001 npm run dev`. The UI then takes the next free port, which it prints.
+
 To view and edit the database in the browser, run `npm run db:studio` (Prisma Studio).
 
 ## Tests
@@ -45,7 +47,7 @@ Other checks: `npm run lint`, `npm run typecheck`.
 
 1. **API tests** (`server/test/`, 71 tests). They call the real NestJS app over HTTP against a real SQLite file. Most real bugs in this app live here: validation, filters, sort, paging, counts and CSV import. One of them found a real bug: an underscore in the search box matched any character, because SQL `LIKE` treats `_` as a wildcard.
 2. **Shared schema tests** (`shared/index.test.ts`, 25 tests). The API and the UI both trust these schemas, so a mistake here breaks both.
-3. **UI component tests** (`frontend/src/**/*.test.tsx`, 38 tests). They check that the UI sends the right requests and shows the right errors. `fetch` is replaced with a fake.
+3. **UI component tests** (`frontend/src/**/*.test.tsx`, 47 tests). They check that the UI sends the right requests and shows the right errors. `fetch` is replaced with a fake.
 4. **One end-to-end test** (`e2e/issues.e2e.ts`). It checks that the three tiers work together: create, import, search, resolve, dashboard counts, delete.
 
 All tests were written before the code, and seen failing first, with two exceptions. The end-to-end test was written after the features, so it was checked by breaking a label on purpose. A few API cases were added during a fix. See [docs/PLAN.md](docs/PLAN.md), D7.

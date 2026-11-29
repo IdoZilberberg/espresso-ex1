@@ -6,6 +6,8 @@ Source: [homework md](./Espresso%20home%20assignment%20-%20Founding%20Engineer.m
 
 1. Developer: review and approve the assumptions listed in I.4. → I.4
 2. Developer: write `AI_NOTES.md` and `PRODUCT_NOTES.md` (drafts with collected facts exist). → I.2, step 6
+3. Developer: Phase II, AWS deployment, then update the README (II.5). → II
+
 ---
 
 ## I. Phase I — All features, running locally
@@ -37,7 +39,7 @@ Source: [homework md](./Espresso%20home%20assignment%20-%20Founding%20Engineer.m
 
 ### I.2 Steps
 
-Status on 2026-11-29: steps 1–5 are done. Step 6 is done except `AI_NOTES.md` and `PRODUCT_NOTES.md`, which are drafts for the developer.
+Status on 2026-11-29: steps 1–5 are done. Step 6 is done except `AI_NOTES.md` and `PRODUCT_NOTES.md`, which are drafts for the developer. A new clone from GitHub was checked with the README commands: install, migrate, seed, `npm test` (143 unit and API tests, 1 end-to-end test), lint, typecheck and `npm run dev` all work.
 
 Every step uses TDD (D7). Each feature gets its tests in the same step, not in step 5.
 
@@ -91,6 +93,7 @@ Every step uses TDD (D7). Each feature gets its tests in the same step, not in s
    - 2.2 S3 and CloudFront for the frontend; the API on EC2 or Lambda; Postgres on RDS. This is closer to a production setup, but has more services to manage.
 3. Infrastructure as code (tool not chosen yet), and a deployment script or CI job.
 4. Secrets, HTTPS, and backups of the database file: not decided yet.
+5. **Reminder:** when the deployment is done, update `README.md`: add a "Deploy" section (§9, §12.1.1) with the steps and the reasons for the approach, and add the AWS URL (§12.2).
 
 ---
 
