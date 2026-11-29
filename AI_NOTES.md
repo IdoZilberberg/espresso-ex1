@@ -1,7 +1,5 @@
 # AI Notes
 
-> DRAFT — to be written by the developer. The facts under each heading were collected during the work, as material.
-
 ## 1. What I asked the AI to build, and what I wrote or changed myself
 
 ### My comments
@@ -24,7 +22,11 @@ The rationale is that given this is a POC-style project, I want it up and runnin
 
 2.1 In the choice between having 2 module systems - CommonJS for backend (Jest needed it) and ESM for frontend - vs having a single module system - ESM for all - I chose ESM for all the repo, even though it meant using Vitest, which I had never worked with. I consulted and found that Vitest is quite similar to Jest, which I already knew, and the benefit was a simpler arch throughout the app.
 
-2.2 <Testing / DB>
+2.2 Testing / DB
+
+### My comments
+
+To do: add my comments
 
 ### Claude comments
 
@@ -58,6 +60,8 @@ Candidates:
 
 Candidate: the AI recommended CommonJS for the server, to keep Jest. The developer chose ESM everywhere with Vitest, to avoid two competing module systems.
 
+3.3 Sometimes Claude need to be kicked to be unblocked - for example it kept asking about migrating the DB on every schema change until I explained at some length that this is a POC and it should just change the schema and fix the data - on prod we would of course do a proper migration.
+
 ## 4. Roughly how long I spent in total
 
 ### My comments
@@ -75,3 +79,5 @@ Candidate: the AI recommended CommonJS for the server, to keep Jest. The develop
 4.1.5 Revisiting the tests
 
 4.2 <TODO: estimate Phase II: AWS>
+
+Not implemented yet. If I don't get to it, this is how this section remains.

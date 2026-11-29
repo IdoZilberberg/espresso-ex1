@@ -122,13 +122,13 @@ Colours, fonts and radii are set once in the Mantine theme ([`frontend/src/theme
 
 ### Frontend
 
-1. **For this assignment:** the team uses React. Mantine gives ready-made tables, forms and dialogs, so there is little styling code. TanStack Query loads, caches and refreshes the server data. Vite starts and rebuilds fast.
+1. **For this assignment:** the reviewer's team uses React (assignment §3.4). Mantine gives ready-made tables, forms and dialogs, so there is little styling code. TanStack Query loads, caches and refreshes the server data. Vite starts and rebuilds fast.
 2. **For production and growth:** the build is static files, so it can be served from a content delivery network and scaled apart from the API. The shared Zod schemas keep the frontend and the API in step as the product grows.
 3. **To add before production:** sign-in, error monitoring, accessibility checks, and splitting the JavaScript bundle (the build warns that it is larger than 500 kB).
 
 ## Deploy
 
-The app is **not deployed yet**. The proposal is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short:
+The app is **not deployed yet**. The requirements are in [docs/AWS.md](docs/AWS.md), and the proposal is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short:
 
 1. **Services:** Amazon CloudFront gives one HTTPS address. It serves the frontend from a private S3 bucket and sends `/api` to the API, which runs in Docker on one small EC2 server.
 2. **Why:** it fits the AWS free tier, the frontend needs no change and no cross-origin setup, and each part is easy to explain.
