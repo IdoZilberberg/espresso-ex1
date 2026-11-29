@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Anchor,
   Badge,
   Button,
   Group,
@@ -18,6 +19,7 @@ import type { TIssue, TSortDirection, TSortField } from '#shared';
 import { useUpdateIssue } from '../api/issueQueries';
 import { SEVERITY_META, STATUS_META } from '../labels';
 import { DeleteIssueModal } from './DeleteIssueModal';
+import { IssueDetailModal } from './IssueDetailModal';
 import { IssueForm } from './IssueForm';
 
 export type TSort = { sortBy: TSortField; sortDir: TSortDirection };
@@ -43,6 +45,7 @@ type TProps = {
 };
 
 export const IssueTable = ({ issues, sort, onSortChange }: TProps): JSX.Element => {
+  const [viewing, setViewing] = useState<TIssue | null>(null);
   const [editing, setEditing] = useState<TIssue | null>(null);
   const [deleting, setDeleting] = useState<TIssue | null>(null);
   const updateIssue = useUpdateIssue();
@@ -58,8 +61,11 @@ export const IssueTable = ({ issues, sort, onSortChange }: TProps): JSX.Element 
     sort.sortBy === DEFAULT_SORT.sortBy && sort.sortDir === DEFAULT_SORT.sortDir;
 
   const toggleSort = (field: TSortField): void => {
-    const isAscendingOnThisField = sort.sortBy === field && sort.sortDir === 'asc';
-    onSortChange({ sortBy: field, sortDir: isAscendingOnThisField ? 'desc' : 'asc' });
+    // Dates start newest first (the homework's required order); other columns start ascending.
+    const firstDirection = field === 'createdAt' ? 'desc' : 'asc';
+    const reversedDirection = sort.sortDir === 'asc' ? 'desc' : 'asc';
+    const sortDir = sort.sortBy === field ? reversedDirection : firstDirection;
+    onSortChange({ sortBy: field, sortDir });
   };
 
   return (
@@ -107,7 +113,18 @@ export const IssueTable = ({ issues, sort, onSortChange }: TProps): JSX.Element 
           {issues.map((issue) => (
             <Table.Tr key={issue.id} data-testid="issue-row">
               <Table.Td>{issue.id}</Table.Td>
-              <Table.Td>{issue.title}</Table.Td>
+              <Table.Td>
+                <Anchor
+                  component="button"
+                  type="button"
+                  size="sm"
+                  c="inherit"
+                  underline="always"
+                  onClick={() => setViewing(issue)}
+                >
+                  {issue.title}
+                </Anchor>
+              </Table.Td>
               <Table.Td>{issue.site}</Table.Td>
               <Table.Td>
                 <Badge color={SEVERITY_META[issue.severity].color}>
@@ -156,6 +173,7 @@ export const IssueTable = ({ issues, sort, onSortChange }: TProps): JSX.Element 
           ))}
         </Table.Tbody>
       </Table>
+      {viewing && <IssueDetailModal issue={viewing} onClose={() => setViewing(null)} />}
       {editing && <IssueForm key={editing.id} issue={editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <DeleteIssueModal key={deleting.id} issue={deleting} onClose={() => setDeleting(null)} />

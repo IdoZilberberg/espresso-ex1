@@ -70,10 +70,10 @@ Every step uses TDD (D7). Each feature gets its tests in the same step, not in s
 ### I.4 Assumptions made during implementation (waiting for approval)
 
 1. `id` is an auto-increment integer.
-2. `site` is required free text, at most 100 characters. Title at most 200, description at most 5000.
+2. Every issue has a site from the `Site` table (it was free text at first; see [`db/README.md`](../db/README.md)). Site name at most 100 characters, title at most 200, description at most 5000.
 3. Create sets status to `open`. Any status can change to any other status; a resolved issue can be reopened.
 4. Delete is a hard delete. No audit trail yet (I.3.1).
-5. CSV import: required columns are `title`, `description`, `site`, `severity`. `status` (blank means `open`) and `createdAt` (blank means now) are optional. `updatedAt` is set equal to `createdAt`. Good rows are saved in one transaction; bad rows are skipped and reported by line number. Importing the same file twice creates duplicates. Maximum file size 1 MB.
+5. CSV import: required columns are `title`, `description`, `site`, `severity`. `status` (blank means `open`) and `createdAt` (blank means now) are optional. `updatedAt` is set equal to `createdAt`. Good rows are saved in one transaction; bad rows, including rows with an unknown site, are skipped and reported by line number. Importing the same file twice creates duplicates. Maximum file size 1 MB.
 6. Search on title is a literal, case-insensitive substring match (ASCII letters only, as in SQLite).
 7. API under `/api`, no version prefix. Updates use PATCH. The list returns `{ items, total, page, pageSize }`, default page size 20, maximum 100.
 8. The frontend reaches the API through the Vite dev proxy. CORS is off.

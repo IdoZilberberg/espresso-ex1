@@ -169,6 +169,12 @@ describe('IssuesPage list and filters', () => {
     ['a new column sorts ascending', ['sort-title'], 'sortBy=title&sortDir=asc'],
     ['ID sorts ascending', ['sort-id'], 'sortBy=id&sortDir=asc'],
     ['a second click sorts descending', ['sort-title', 'sort-title'], 'sortBy=title&sortDir=desc'],
+    ['Created starts newest first', ['sort-createdAt'], 'sortBy=createdAt&sortDir=desc'],
+    [
+      'a second click on Created sorts oldest first',
+      ['sort-createdAt', 'sort-createdAt'],
+      'sortBy=createdAt&sortDir=asc',
+    ],
     [
       'Severity starts descending, so a click sorts ascending',
       ['sort-severity'],
@@ -302,6 +308,29 @@ describe('IssuesPage row actions', () => {
 
     expect(screen.getByTestId('resolve-1')).toBeInTheDocument();
     expect(screen.queryByTestId('resolve-2')).not.toBeInTheDocument();
+  });
+
+  it('clicking a title shows every field of the issue, read-only', async () => {
+    const issue = makeIssue({ id: 7, status: 'in_progress', updatedAt: '2025-06-02T10:00:00Z' });
+    stubIssuesApi(listResponse([issue]));
+    renderWithProviders(<IssuesPage />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: issue.title }));
+    const dialog = await screen.findByRole('dialog', { name: 'Issue 7' });
+
+    for (const text of [
+      issue.title,
+      issue.description,
+      'Site-101',
+      'Major',
+      'In Progress',
+      new Date(issue.createdAt).toLocaleString(),
+      new Date(issue.updatedAt).toLocaleString(),
+    ]) {
+      expect(dialog).toHaveTextContent(text);
+    }
+    expect(within(dialog).queryByRole('textbox')).not.toBeInTheDocument();
   });
 
   it('Delete asks for confirmation and sends nothing on cancel', async () => {

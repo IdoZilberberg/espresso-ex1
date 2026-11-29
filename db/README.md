@@ -52,4 +52,4 @@ Prisma stores each enum as a text column. SQLite has no enum type, so the databa
 1. Change `provider` in [`schema.prisma`](schema.prisma) to `postgresql`.
 2. Replace the SQLite driver adapter in [`server/src/prisma.service.ts`](../server/src/prisma.service.ts) with the Postgres adapter.
 3. Make the migrations again on an empty Postgres database. Old SQLite migrations do not work on Postgres.
-4. Replace the raw `instr(lower(title), ...)` search in `IssuesService` with `contains` and `mode: 'insensitive'`. Postgres supports that mode.
+4. Check the title search. The raw `instr(lower(title), ...)` query in `IssuesService` is written for SQLite. Prisma `contains` may treat `_` and `%` as wildcards; an existing API test checks this.

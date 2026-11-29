@@ -1,6 +1,6 @@
 # DEPLOYMENT — Trial Issue Log on AWS free tier
 
-Phase II of [PLAN.md](PLAN.md). Written by Claude Code, model Opus 5.5, effort High, on 2026-11-29. Status: proposal, waiting for developer approval (section V).
+Phase II of [PLAN.md](PLAN.md). Written by Claude Code, model Opus 5.5, effort High, on 2026-11-29. Status: proposal, waiting for developer approval (section V). **Open:** the database. The app stays on SQLite for now, so I.3 and section III (PostgreSQL) are not approved. This proposal was written before the `Site` table was added.
 
 **Goal:** the frontend, the API and the database all run on AWS free tier, and anyone on the public internet can open the app.
 
@@ -82,7 +82,7 @@ This changes the local setup: a new clone needs Docker to run the tests. That is
 
 | # | Concern | Plan |
 |---|---|---|
-| IV.1 | Authentication | Skip in Phase II. The data is sample data. Risk: anyone with the URL can create and delete issues. Optional (about 30 minutes): HTTP Basic auth for one hardcoded user (§14.3) in the same CloudFront Function. The password comes from a Terraform variable that is not committed. |
+| IV.1 | Authentication | **Open: decide in Phase II.** The app has no sign-in, so anyone with the URL can create and delete issues and sites. Recommendation: HTTP Basic auth for one hardcoded user (§14.3) in the same CloudFront Function, about 30 minutes [estimate]. The password comes from a Terraform variable that is not committed. |
 | IV.2 | Performance | Skip. Known limits: `t3` and `db.t4g` instances run on CPU credits; the dashboard shows the credit balance. RDS logs queries slower than 500 ms (`log_min_duration_statement`) to CloudWatch, as D3 promised. |
 | IV.3 | Monitoring | One CloudWatch dashboard, `trial-issue-log`, with four rows: **API server** (CPU, CPU credits, memory and disk use from the CloudWatch agent, network); **Database** (CPU, CPU credits, free memory, free storage, connections, read and write IOPS); **Traffic** (CloudFront requests, 4xx and 5xx error rates); **Logs** (latest API errors). Four alarms, emailed through SNS: EC2 status check failed, CloudFront 5xx above 5%, RDS free storage below 2 GB, EC2 CPU credits below 20. |
 | IV.4 | Cost | An AWS Budget of $5 per month that emails at 80% of actual cost and at 100% of forecast cost. Run `terraform destroy` when the review is over. |

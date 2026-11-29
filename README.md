@@ -14,6 +14,10 @@ Three tiers, in one npm package with one `node_modules`:
 
 The plan and every decision, with reasons, are in [docs/PLAN.md](docs/PLAN.md).
 
+## Repository access
+
+This repository is private. To review it, ask the owner to add your GitHub account as a collaborator.
+
 ## Run locally
 
 Requirements: Node 26 (see [`.nvmrc`](.nvmrc)) and npm 11.
@@ -27,6 +31,8 @@ npm run dev                    # API on :3000, UI on http://localhost:5173
 ```
 
 The frontend dev server forwards `/api` to the API, so open http://localhost:5173.
+
+Do not skip `npm run db:seed`, or add your sites on the Admin page first. The CSV import rejects a row whose site does not exist.
 
 If port 3000 or 5173 is busy, run `PORT=3001 API_TARGET=http://localhost:3001 npm run dev`. The UI then takes the next free port, which it prints.
 
@@ -47,7 +53,7 @@ Other checks: `npm run lint`, `npm run typecheck`.
 
 1. **API tests** ([`server/test/`](server/test/), 98 tests). They call the real NestJS app over HTTP against a real SQLite file. Most real bugs in this app live here: validation, filters, sort, paging, counts and CSV import. One of them found a real bug: an underscore in the search box matched any character, because SQL `LIKE` treats `_` as a wildcard.
 2. **Shared schema tests** ([`shared/index.test.ts`](shared/index.test.ts), 34 tests). The API and the UI both trust these schemas, so a mistake here breaks both.
-3. **UI component tests** (`frontend/src/**/*.test.tsx`, 58 tests). They check that the UI sends the right requests and shows the right errors. `fetch` is replaced with a fake.
+3. **UI tests** ([`frontend/src/`](frontend/src/), 69 tests). They check that the UI sends the right requests and shows the right errors. `fetch` is replaced with a fake.
 4. **One end-to-end test** ([`e2e/issues.e2e.ts`](e2e/issues.e2e.ts)). It checks that the three tiers work together: create, import, search, resolve, dashboard counts, delete.
 
 All tests were written before the code, and seen failing first, with two exceptions. The end-to-end test was written after the features, so it was checked by breaking a label on purpose. A few API cases were added during a fix. See [docs/PLAN.md](docs/PLAN.md), D7.
@@ -100,11 +106,35 @@ Colours, fonts and radii are set once in the Mantine theme ([`frontend/src/theme
 ## Choices and trade-offs
 
 1. **NestJS.** Modules, dependency injection and pipes give a clear structure that a team can grow. The cost is more boilerplate than a minimal framework.
-2. **SQLite through Prisma.** No database server to install, and typed queries. For production, change the provider to Postgres; see [db/README.md](db/README.md).
-3. **React with Mantine.** Ready-made tables, forms and modals. Mantine installs as a normal npm package.
+2. **SQLite through Prisma.** See "Database" below.
+3. **React with Mantine.** See "Frontend" below.
 4. **One Zod contract in [`shared/`](shared/).** The API and the UI validate with the same schemas, so they cannot disagree.
 5. **ESM everywhere, compiled with SWC.** One module system. The API restarts in about one second after a change.
-6. **Not done yet:** authentication, an audit trail of changes, and deployment to AWS. See [docs/PLAN.md](docs/PLAN.md).
+6. **Sites have their own table.** The homework describes `site` as a text field. Here an issue points to a row in the Site table, so a typing mistake cannot create a new site, and each site has one location. Responses still include the site name in `site`. Create and update requests send `siteId`.
+7. **Default sort.** The table opens sorted by severity (Critical first), and newest first within each severity. The homework asks for newest first: click "Created" once. The API default is newest first.
+8. **Not done yet:** authentication, an audit trail of changes, and deployment to AWS. See [docs/PLAN.md](docs/PLAN.md).
+
+### Database
+
+1. **For this assignment:** SQLite is one file. A reviewer runs the app with no database server. Prisma gives typed queries and versioned migrations.
+2. **The limits of SQLite:** one writer at a time, the data lives on the disk of one server, and there are no managed backups.
+3. **For production:** use a managed relational database. The data is relational: issues belong to sites, and users and an audit trail would also link to issues. Postgres is the main candidate, but this is not decided. The tables are described in [db/README.md](db/README.md).
+
+### Frontend
+
+1. **For this assignment:** the team uses React. Mantine gives ready-made tables, forms and dialogs, so there is little styling code. TanStack Query loads, caches and refreshes the server data. Vite starts and rebuilds fast.
+2. **For production and growth:** the build is static files, so it can be served from a content delivery network and scaled apart from the API. The shared Zod schemas keep the frontend and the API in step as the product grows.
+3. **To add before production:** sign-in, error monitoring, accessibility checks, and splitting the JavaScript bundle (the build warns that it is larger than 500 kB).
+
+## Deploy
+
+The app is **not deployed yet**. The proposal is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short:
+
+1. **Services:** Amazon CloudFront gives one HTTPS address. It serves the frontend from a private S3 bucket and sends `/api` to the API, which runs in Docker on one small EC2 server.
+2. **Why:** it fits the AWS free tier, the frontend needs no change and no cross-origin setup, and each part is easy to explain.
+3. **Process:** Terraform creates the resources. One script runs the tests, builds the image, uploads the frontend, runs the database migrations, restarts the API and checks `/api/health`. To roll back, it deploys the earlier version.
+4. **Practices:** no SSH port, secrets in AWS Parameter Store, monitoring with alarms, and a budget alert.
+5. **Open points:** the database on AWS is not decided (the proposal uses Postgres; the app uses SQLite today). The app has no sign-in, so anyone with the address could change the data.
 
 ## Other documents
 
