@@ -1,0 +1,95 @@
+{
+  "name": "trial-issue-log",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "imports": {
+    "#shared": "./shared/index.ts"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "compile": "cd server && swc src -d dist --config-file ../.swcrc --strip-leading-paths --ignore \"**/*.spec.ts\" --quiet",
+    "predev": "npm run generate && npm run compile",
+    "dev": "concurrently -k -n swc,api,web \"npm run compile -- --watch\" \"node --watch --watch-preserve-output server/dist/main.js\" \"vite frontend --configLoader native\"",
+    "build": "npm run typecheck && npm run compile && vite build frontend --configLoader native",
+    "start": "node server/dist/main.js",
+    "pretest:unit": "npm run generate",
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "lint": "eslint .",
+    "typecheck": "npm run generate && tsc --noEmit",
+    "format": "prettier --write .",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "npm run generate && npm run compile && node server/dist/seed.js",
+    "db:studio": "prisma studio --url \"file://$PWD/db/dev.db\""
+  },
+  "dependencies": {
+    "@mantine/core": "^9.8.3",
+    "@mantine/hooks": "^9.8.3",
+    "@mantine/notifications": "^9.8.3",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@tanstack/react-query": "^5.108.4",
+    "better-sqlite3": "^12.11.1",
+    "csv-parse": "^7.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nestjs/testing": "^12.6.3",
+    "@playwright/test": "^1.65.1",
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "^1.16.22",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^7.2.1",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
+    "prisma": "^7.10.1",
+    "supertest": "^7.3.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "unplugin-swc": "^2.0.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "@prisma/engines@7.10.1": true,
+    "@swc/core@1.16.22": true,
+    "fsevents@2.3.3": true,
+    "prisma@7.10.1": true
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.5"
+    },
+    "@swc/cli": {
+      "minimatch": "11.0.9"
+    }
+  }
+}

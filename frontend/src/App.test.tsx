@@ -1,0 +1,32 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+
+import { App } from './App';
+import { jsonResponse, renderWithProviders, stubFetch } from './testUtils';
+
+describe('App navigation', () => {
+  it('shows header links and navigates between pages', async () => {
+    stubFetch((url) =>
+      url.endsWith('/stats')
+        ? jsonResponse({
+            body: {
+              byStatus: { open: 1, in_progress: 0, resolved: 0 },
+              bySeverity: { minor: 1, major: 0, critical: 0 },
+            },
+          })
+        : jsonResponse({ body: { items: [], total: 0, page: 1, pageSize: 20 } }),
+    );
+    renderWithProviders(<App />);
+    const user = userEvent.setup();
+
+    expect(screen.getByText('Trial Issue Log')).toBeInTheDocument();
+    expect(await screen.findByTestId('create-submit')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Dashboard' }));
+    expect(await screen.findByTestId('count-status-open')).toHaveTextContent('Open: 1');
+
+    await user.click(screen.getByRole('link', { name: 'Issues' }));
+    expect(await screen.findByTestId('create-submit')).toBeInTheDocument();
+  });
+});

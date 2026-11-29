@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.db
+*.db-journal
+.env
+.DS_Store
+test-results/
+playwright-report/
+server/src/generated/
