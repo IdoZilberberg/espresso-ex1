@@ -4,8 +4,7 @@ This file lists what the AWS deployment must achieve, the decisions, and the dep
 
 ## Next Steps
 
-1. Developer: decide how the reviewer gets repository access. → III.4
-2. Developer: after the review, remove the AWS resources. → [DEPLOYMENT.md](DEPLOYMENT.md), step 9
+1. Developer: after the review, remove the AWS resources. → [DEPLOYMENT.md](DEPLOYMENT.md), step 9
 
 ## I. Requirements from the homework
 
@@ -38,7 +37,7 @@ This file lists what the AWS deployment must achieve, the decisions, and the dep
 | III.1 | Database on AWS | 1. SQLite on the server's disk. 2. A managed database (Postgres on RDS). | **Option 1**, on its own EBS disk ([PLAN.md](PLAN.md), U27). Option 2 needs code and test changes ([DEPLOYMENT.md](DEPLOYMENT.md), section III). |
 | III.2 | Sign-in | 1. None. 2. One hardcoded user with HTTP Basic auth (§14.3). 3. Amazon Cognito, for real users or single sign-on. | **Option 1**, on purpose: sign-in is outside the time box. Anyone with the URL can create and delete issues and sites. The developer does not favour Cognito: its user search is weak, which is inconvenient at scale ([PLAN.md](PLAN.md), U28). |
 | III.3 | Which AWS free-tier plan the account has | 12-month free tier, or the newer credit-based plan. | **Credit-based Free plan**: $100 of credits, ends 2027-05-30. Checked on 2026-11-30. |
-| III.4 | Repository access for the reviewer | Add the reviewer as a collaborator, or make the repository public. | **Open.** The repository is private today. |
+| III.4 | Repository access for the reviewer | Add the reviewer as a collaborator, or make the repository public. | **Public** until the review is complete. |
 
 ## IV. Deployed components
 

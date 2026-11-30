@@ -1,6 +1,6 @@
 # DEPLOYMENT — Trial Issue Log on AWS free tier
 
-Phase II of [PLAN.md](PLAN.md). Written by Claude Code, model Opus 5.5, effort High, on 2026-11-29. Status: deployed on 2026-11-30 at https://d3fbqnc68dj3ig.cloudfront.net (steps 1–6 done). Database: SQLite on an EBS volume, chosen by the developer on 2026-11-30 (PLAN U27).
+Phase II of [PLAN.md](PLAN.md). Written by Claude Code, model Opus 5.5, effort High, on 2026-11-29. Status: deployed on 2026-11-30 at https://d3fbqnc68dj3ig.cloudfront.net. Steps 1–6 and 8 are done; step 7 (an alarm fires on purpose) is not. Database: SQLite on an EBS volume, chosen by the developer on 2026-11-30 (PLAN U27).
 
 **Goal:** the frontend, the API and the database all run on AWS free tier, and anyone on the public internet can open the app.
 
@@ -61,7 +61,7 @@ Files: [infra/](../infra/) (Terraform, one root module, no third-party modules),
 
 **Deploy process** (`scripts/deploy.sh`, about 30 lines, run from a laptop):
 
-1. `npm ci`, `npm test`, `npm run build`. Stop on any failure.
+1. `npm test` (skip with `--skip-tests`), then `npm run build`. Stop on any failure.
 2. Build the API image for `linux/amd64`, tag it with the git commit SHA, push it to ECR.
 3. `aws s3 sync frontend/dist` to the bucket. Files in `assets/` get a one-year cache; `index.html` gets `no-cache`. Then invalidate `/index.html`.
 4. `aws ssm send-command` on EC2: pull the image and restart the container (`--restart unless-stopped`, logs to CloudWatch). The container runs `prisma migrate deploy` when it starts, so a restart after a reboot also applies migrations. The script stops if the app code has uncommitted changes.
