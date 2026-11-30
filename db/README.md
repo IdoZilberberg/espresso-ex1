@@ -46,6 +46,7 @@ Prisma stores each enum as a text column. SQLite has no enum type, so the databa
 
 1. SQLite is one file. A new clone runs with no database server.
 2. Prisma gives a typed client and versioned migrations. It hides the SQL, so the API logs every query in development.
+3. On AWS, the SQLite file lives on its own disk (EBS), with daily snapshots. See [docs/AWS.md](../docs/AWS.md).
 
 ## Path to Postgres
 

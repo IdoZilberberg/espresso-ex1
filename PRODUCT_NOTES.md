@@ -28,6 +28,7 @@ There may be a comments section within each issue (Jira-style).
 
 ### Resilience
 Deploy on 2 or more zones in an AWS region, or consider multi-region (which is a pain so avoid it initially unless HIPAA / SOC2 or other compliance needs it).
+Today the app runs on one server in one zone, see [docs/AWS.md](docs/AWS.md).
 
 ### DB
 Have a backup policy that retains recent copies more often, e.g. every 4 hours, retain for a week. Every day retain for 2 months, every week retain for a year, every month retain indefinitely or up to max required by legal per whatever compliance or regulations in each geography.

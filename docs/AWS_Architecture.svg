@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 780" width="1380" height="780" role="img" aria-label="AWS deployment: CloudFront, S3, EC2 with Docker, SQLite on EBS, monitoring and deploy path, managed by Terraform">
+  <style>
+svg {
+    --bg: #f7f8fa; --fg: #1f2933; --muted: #66727f; --line: #8a96a3; --frame: #c9d1da;
+    --fe: #eaf2fe; --fe-line: #a9c6f5; --fe-strong: #d3e3fc;
+    --be: #e9f7ef; --be-line: #9fd6b5; --be-strong: #cdeedb;
+    --db: #fdf4e3; --db-line: #ecc98a; --db-strong: #f8e3bb;
+    --sh: #f2edfc; --sh-line: #c6b5ef; --sh-strong: #e3d9fa;
+    --ts: #f1f3f5; --ts-line: #c4cbd2;
+    --card: #ffffff; --tf: #7b42bc;
+    --sans: Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+@media (prefers-color-scheme: dark) { svg {
+    --bg: #15191e; --fg: #e3e8ee; --muted: #9aa5b1; --line: #7d8894; --frame: #39424c;
+    --fe: #1a2636; --fe-line: #3f6496; --fe-strong: #22344d;
+    --be: #172a21; --be-line: #3d7d5a; --be-strong: #1f3a2c;
+    --db: #2c2517; --db-line: #8a6d33; --db-strong: #3b311c;
+    --sh: #241f33; --sh-line: #65569a; --sh-strong: #2f2845;
+    --ts: #1f2329; --ts-line: #48515b;
+    --card: #1c2127; --tf: #a77be0;
+  } }
+  .bg { fill: var(--bg); }
+  .aws { fill: none; stroke: var(--frame); stroke-width: 1.4; }
+  .tf { fill: none; stroke: var(--tf); stroke-width: 1.4; stroke-dasharray: 7 5; }
+  .edge { fill: var(--fe); stroke: var(--fe-line); }
+  .net { fill: var(--be); stroke: var(--be-line); }
+  .grp { fill: var(--card); fill-opacity: .55; stroke: var(--be-line); stroke-dasharray: 3 3; }
+  .data { fill: var(--db); stroke: var(--db-line); }
+  .ops { fill: var(--sh); stroke: var(--sh-line); }
+  .actor { fill: var(--ts); stroke: var(--ts-line); }
+  .pill { fill: var(--card); }
+  .pill.fe { stroke: var(--fe-line); } .pill.be { stroke: var(--be-line); }
+  .pill.db { stroke: var(--db-line); } .pill.sh { stroke: var(--sh-line); } .pill.ts { stroke: var(--ts-line); }
+  .pill.strong-be { fill: var(--be-strong); stroke: var(--be-line); }
+  .pill.strong-db { fill: var(--db-strong); stroke: var(--db-line); }
+
+  text { fill: var(--fg); font-family: var(--sans); }
+  .h { font-size: 13px; font-weight: 600; }
+  .sub { font-size: 11px; fill: var(--muted); }
+  .lbl { font-size: 10.5px; fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+  .p { font-size: 11.5px; font-weight: 500; }
+  .m { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
+  .tf-lbl { font-family: var(--mono); font-size: 11px; font-weight: 600; fill: var(--tf); }
+  .frame-lbl { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .c { text-anchor: middle; dominant-baseline: central; }
+  .mid { dominant-baseline: central; }
+
+  .wire { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  .wire.ops-w { stroke-dasharray: 5 4; stroke-width: 1.3; }
+  .arrow { fill: var(--line); }
+  .tag { fill: var(--bg); stroke: var(--line); }
+  .tag-txt { font-family: var(--mono); font-size: 9px; fill: var(--fg); text-anchor: middle; dominant-baseline: central; }
+  </style>
+  <title>Trial Issue Log · AWS deployment</title>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" class="arrow"/>
+    </marker>
+  </defs>
+  <rect width="1380" height="780" class="bg"/>
+
+  <!-- legend -->
+  <line x1="880" y1="26" x2="906" y2="26" class="wire" marker-end="url(#ah)"/><text x="914" y="26" class="sub mid">request path</text>
+  <line x1="1010" y1="26" x2="1036" y2="26" class="wire ops-w" marker-end="url(#ah)"/><text x="1044" y="26" class="sub mid">deploy · operations</text>
+  <line x1="1170" y1="26" x2="1196" y2="26" class="tf"/><text x="1204" y="26" class="sub mid">Terraform-managed</text>
+
+  <!-- ============ OUTSIDE ACTORS ============ -->
+  <rect x="24" y="120" width="186" height="70" rx="10" class="actor"/>
+  <text x="117" y="146" class="h c">Browser</text>
+  <text x="117" y="168" class="m c">public internet</text>
+
+  <rect x="24" y="590" width="186" height="160" rx="10" class="actor"/>
+  <text x="117" y="614" class="h c">Developer laptop</text>
+  <rect x="38" y="628" width="158" height="26" rx="6" class="pill ts"/><text x="117" y="641" class="p c">terraform</text>
+  <rect x="38" y="662" width="158" height="26" rx="6" class="pill ts"/><text x="117" y="675" class="p c">scripts/deploy.sh</text>
+  <rect x="38" y="696" width="158" height="26" rx="6" class="pill ts"/><text x="117" y="709" class="p c">docker · AWS CLI</text>
+
+  <rect x="1260" y="280" width="104" height="120" rx="10" class="actor"/>
+  <text x="1312" y="332" class="h c">Alert</text>
+  <text x="1312" y="350" class="h c">email</text>
+
+  <!-- ============ AWS ACCOUNT ============ -->
+  <g transform="translate(60 0)">
+    <rect x="230" y="52" width="950" height="712" rx="14" class="aws"/>
+    <text x="246" y="70" class="frame-lbl">AWS account · us-east-1</text>
+
+    <rect x="246" y="84" width="918" height="556" rx="12" class="tf"/>
+    <text x="262" y="102" class="tf-lbl">Terraform  (see infra/)</text>
+
+    <!-- edge -->
+    <rect x="266" y="116" width="184" height="138" rx="10" class="edge"/>
+    <text x="280" y="138" class="h">CloudFront</text>
+    <text x="280" y="156" class="m">HTTPS · *.cloudfront.net</text>
+    <rect x="280" y="168" width="156" height="24" rx="6" class="pill fe"/><text x="358" y="180" class="p c">/* → S3 · cached</text>
+    <rect x="280" y="198" width="156" height="24" rx="6" class="pill fe"/><text x="358" y="210" class="p c">/api/* → EC2 · no cache</text>
+
+    <rect x="266" y="290" width="184" height="80" rx="10" class="edge"/>
+    <text x="280" y="312" class="h">S3 · web bucket</text>
+    <text x="280" y="330" class="m">private · frontend/dist</text>
+    <text x="280" y="350" class="m">accessible from CloudFront</text>
+
+    <line x1="358" y1="254" x2="358" y2="288" class="wire" marker-end="url(#ah)"/>
+
+    <!-- network and compute -->
+    <rect x="540" y="116" width="320" height="424" rx="12" class="net"/>
+    <text x="556" y="136" class="lbl">VPC · us-east-1</text>
+    <rect x="506" y="192" width="68" height="40" rx="6" class="pill strong-be"/><text x="540" y="205" class="m c">Internet</text><text x="540" y="219" class="m c">Gateway</text>
+
+    <rect x="580" y="148" width="268" height="380" rx="10" class="grp"/>
+    <text x="594" y="166" class="lbl">public subnet + SG</text>
+    <text x="594" y="184" class="m">:80 from CloudFront</text>
+
+    <rect x="604" y="204" width="220" height="144" rx="8" class="net"/>
+    <text x="616" y="222" class="h">EC2 · t3.micro</text>
+    <rect x="616" y="232" width="196" height="24" rx="6" class="pill be"/><text x="714" y="244" class="p c">Elastic IP</text>
+    <rect x="616" y="262" width="196" height="44" rx="6" class="pill strong-be"/>
+    <text x="714" y="277" class="p c">Docker image - Backend</text><text x="714" y="294" class="m c">Node 26 · :80 → 3000</text>
+    <rect x="616" y="312" width="196" height="24" rx="6" class="pill be"/><text x="714" y="324" class="p c">CloudWatch agent</text>
+
+    <rect x="592" y="430" width="244" height="86" rx="8" class="data"/>
+    <text x="604" y="450" class="h">EBS · gp3 · 2 GB · /data</text>
+    <rect x="604" y="462" width="220" height="28" rx="6" class="pill strong-db"/><text x="714" y="476" class="p c">SQLite</text>
+
+    <line x1="714" y1="348" x2="714" y2="428" class="wire" marker-end="url(#ah)"/>
+
+    <rect x="540" y="560" width="320" height="64" rx="10" class="data"/>
+    <text x="556" y="582" class="h">EBS snapshots</text>
+    <text x="556" y="602" class="m">daily backup</text>
+    <line x1="714" y1="560" x2="714" y2="518" class="wire ops-w" marker-end="url(#ah)"/>
+
+    <!-- operations -->
+    <rect x="900" y="116" width="244" height="148" rx="10" class="ops"/>
+    <text x="914" y="138" class="h">CloudWatch</text>
+    <rect x="914" y="150" width="216" height="24" rx="6" class="pill sh"/><text x="1022" y="162" class="p c">dashboard · trial-issue-log</text>
+    <rect x="914" y="180" width="216" height="24" rx="6" class="pill sh"/><text x="1022" y="192" class="p c">4 alarms</text>
+    <rect x="914" y="210" width="216" height="24" rx="6" class="pill sh"/><text x="1022" y="222" class="p c">logs · /trial-issue-log/api</text>
+
+    <rect x="900" y="284" width="244" height="44" rx="10" class="ops"/>
+    <text x="914" y="306" class="h mid">SNS · alerts topic</text>
+    <line x1="1022" y1="264" x2="1022" y2="282" class="wire ops-w" marker-end="url(#ah)"/>
+
+    <rect x="900" y="352" width="244" height="44" rx="10" class="ops"/>
+    <text x="914" y="374" class="h mid">Budgets · $5 / month</text>
+
+    <rect x="900" y="470" width="244" height="50" rx="10" class="ops"/>
+    <text x="914" y="490" class="h">ECR · backend image</text>
+    <text x="914" y="508" class="m">tag = git commit · keep 5</text>
+
+    <rect x="900" y="540" width="200" height="50" rx="10" class="ops"/>
+    <text x="914" y="560" class="h">SSM</text>
+    <text x="914" y="578" class="m">Session Manager · Run Command</text>
+
+    <!-- operations ↔ EC2 -->
+    <line x1="824" y1="250" x2="898" y2="200" class="wire ops-w" marker-end="url(#ah)"/>
+    <rect x="822" y="214" width="78" height="16" rx="4" class="tag"/><text x="861" y="222" class="tag-txt">metrics · logs</text>
+    <line x1="898" y1="494" x2="826" y2="290" class="wire ops-w" marker-end="url(#ah)"/>
+    <rect x="840" y="384" width="40" height="16" rx="4" class="tag"/><text x="860" y="392" class="tag-txt">pull</text>
+    <line x1="898" y1="564" x2="826" y2="330" class="wire ops-w" marker-end="url(#ah)"/>
+    <rect x="852" y="450" width="40" height="16" rx="4" class="tag"/><text x="872" y="458" class="tag-txt">run</text>
+
+    <!-- CloudFront → API -->
+    <line x1="450" y1="212" x2="504" y2="212" class="wire"/>
+    <line x1="574" y1="212" x2="602" y2="250" class="wire" marker-end="url(#ah)"/>
+    <rect x="452" y="186" width="52" height="16" rx="4" class="tag"/><text x="478" y="194" class="tag-txt">HTTP :80</text>
+
+    <!-- state bucket, outside Terraform -->
+    <rect x="600" y="656" width="230" height="56" rx="10" class="data"/>
+    <text x="614" y="678" class="h">S3 · Terraform state</text>
+    <text x="614" y="698" class="m">created by AWS CLI · versioned</text>
+  </g>
+
+  <!-- ============ WIRES CROSSING THE ACCOUNT BORDER ============ -->
+  <line x1="210" y1="155" x2="324" y2="155" class="wire" marker-end="url(#ah)"/>
+  <rect x="244" y="147" width="46" height="16" rx="4" class="tag"/><text x="267" y="155" class="tag-txt">HTTPS</text>
+
+  <line x1="210" y1="620" x2="304" y2="620" class="wire ops-w" marker-end="url(#ah)"/>
+  <rect x="214" y="600" width="86" height="16" rx="4" class="tag"/><text x="257" y="608" class="tag-txt">terraform apply</text>
+
+  <line x1="210" y1="684" x2="658" y2="684" class="wire ops-w" marker-end="url(#ah)"/>
+  <rect x="226" y="676" width="40" height="16" rx="4" class="tag"/><text x="246" y="684" class="tag-txt">state</text>
+
+  <path d="M210 736 H1184" class="wire ops-w"/>
+  <rect x="216" y="728" width="66" height="16" rx="4" class="tag"/><text x="249" y="736" class="tag-txt">deploy.sh</text>
+  <line x1="418" y1="736" x2="418" y2="372" class="wire ops-w" marker-end="url(#ah)"/>
+  <rect x="386" y="462" width="64" height="16" rx="4" class="tag"/><text x="418" y="470" class="tag-txt">s3 sync</text>
+  <line x1="1060" y1="736" x2="1060" y2="592" class="wire ops-w" marker-end="url(#ah)"/>
+  <rect x="1020" y="682" width="80" height="16" rx="4" class="tag"/><text x="1060" y="690" class="tag-txt">send-command</text>
+  <line x1="1184" y1="736" x2="1184" y2="522" class="wire ops-w" marker-end="url(#ah)"/>
+  <rect x="1146" y="682" width="76" height="16" rx="4" class="tag"/><text x="1184" y="690" class="tag-txt">docker push</text>
+
+  <line x1="1204" y1="306" x2="1258" y2="306" class="wire ops-w" marker-end="url(#ah)"/>
+  <line x1="1204" y1="374" x2="1258" y2="374" class="wire ops-w" marker-end="url(#ah)"/>
+</svg>

@@ -52,6 +52,7 @@ The initial development has a lot of fast iterations. Once this settles a bit we
 
 4.1.5 Revisiting the tests
 
-4.2 *TODO*: estimate Phase II: AWS
+4.2 About 2 hours on Phase II, AWS: from no active AWS account and none of the tools installed (Docker, Terraform, AWS CLI) to a working deployment. See [`docs/AWS.md`](docs/AWS.md).
 
-Not implemented yet. If I don't get to it, this is how this section remains.
+4.2.1 AWS account setup + various installations: about 1 hour.
+4.2.2 Installed AWS MCP skills (probably redundant)

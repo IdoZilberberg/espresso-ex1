@@ -1,6 +1,6 @@
 # DEPLOYMENT — Trial Issue Log on AWS free tier
 
-Phase II of [PLAN.md](PLAN.md). Written by Claude Code, model Opus 5.5, effort High, on 2026-11-29. Status: proposal, waiting for developer approval (section V). Database: SQLite on an EBS volume, chosen by the developer on 2026-11-30 (PLAN U27).
+Phase II of [PLAN.md](PLAN.md). Written by Claude Code, model Opus 5.5, effort High, on 2026-11-29. Status: deployed on 2026-11-30 at https://d3fbqnc68dj3ig.cloudfront.net (steps 1–6 done). Database: SQLite on an EBS volume, chosen by the developer on 2026-11-30 (PLAN U27).
 
 **Goal:** the frontend, the API and the database all run on AWS free tier, and anyone on the public internet can open the app.
 
@@ -57,16 +57,16 @@ Terraform is the source of truth for every resource. The AWS CLI does the deploy
 | II.7 | Monitoring | `aws_cloudwatch_dashboard`, `aws_cloudwatch_metric_alarm`, `aws_cloudwatch_log_group`, `aws_sns_topic` | `aws cloudwatch get-dashboard`, `describe-alarms` |
 | II.8 | Cost | `aws_budgets_budget` | `aws budgets describe-budgets` |
 
-Files: `infra/` (Terraform, one root module, no third-party modules), `Dockerfile`, `scripts/deploy.sh`.
+Files: [infra/](../infra/) (Terraform, one root module, no third-party modules), [Dockerfile](../Dockerfile), [scripts/deploy.sh](../scripts/deploy.sh).
 
 **Deploy process** (`scripts/deploy.sh`, about 30 lines, run from a laptop):
 
 1. `npm ci`, `npm test`, `npm run build`. Stop on any failure.
 2. Build the API image for `linux/amd64`, tag it with the git commit SHA, push it to ECR.
 3. `aws s3 sync frontend/dist` to the bucket. Files in `assets/` get a one-year cache; `index.html` gets `no-cache`. Then invalidate `/index.html`.
-4. `aws ssm send-command` on EC2: pull the image, run `prisma migrate deploy`, restart the container (`--restart unless-stopped`, logs to CloudWatch).
+4. `aws ssm send-command` on EC2: pull the image and restart the container (`--restart unless-stopped`, logs to CloudWatch). The container runs `prisma migrate deploy` when it starts, so a restart after a reboot also applies migrations. The script stops if the app code has uncommitted changes.
 5. Smoke test: `curl https://<id>.cloudfront.net/api/health` must return `{"status":"ok"}`.
-6. Rollback: run step 4 with the previous SHA.
+6. Rollback: check out the previous commit and run the script again. An image that is already in ECR is not built again.
 
 CI on GitHub Actions (OIDC role, no stored keys) is a later step. It runs the same script.
 
@@ -85,7 +85,7 @@ Needed in Phase II for SQLite: only a `Dockerfile` (`node:26-slim`). The `prisma
 
 | # | Concern | Plan |
 |---|---|---|
-| IV.1 | Authentication | **Open: decide in Phase II.** The app has no sign-in, so anyone with the URL can create and delete issues and sites. Recommendation: HTTP Basic auth for one hardcoded user (§14.3) in the same CloudFront Function, about 30 minutes [estimate]. The password comes from a Terraform variable that is not committed. |
+| IV.1 | Authentication | **Decided: none** ([PLAN.md](PLAN.md), U28). Sign-in is outside the time box. Anyone with the URL can create and delete issues and sites. Options for later: HTTP Basic auth for one hardcoded user (§14.3) in the same CloudFront Function, or Amazon Cognito for real users or single sign-on. |
 | IV.2 | Performance | Skip. Known limits: `t3` instances run on CPU credits; the dashboard shows the credit balance. One server and one SQLite file: writes are serialised. Slow-query monitoring (D3) waits for Postgres. |
 | IV.3 | Monitoring | One CloudWatch dashboard, `trial-issue-log`, with four rows: **API server** (CPU, CPU credits, memory and disk use from the CloudWatch agent, network); **Database** (data volume: disk use of `/data` from the CloudWatch agent, read and write operations, queue length); **Traffic** (CloudFront requests, 4xx and 5xx error rates); **Logs** (latest API errors). Four alarms, emailed through SNS: EC2 status check failed, CloudFront 5xx above 5%, `/data` disk use above 80%, EC2 CPU credits below 20. |
 | IV.4 | Cost | An AWS Budget of $5 per month that emails at 80% of actual cost and at 100% of forecast cost. Run `terraform destroy` when the review is over. |
@@ -97,11 +97,11 @@ Needed in Phase II for SQLite: only a `Dockerfile` (`node:26-slim`). The `prisma
 ## V. Steps
 
 1. Developer: approve or change the decisions in sections I and IV. The database is decided: SQLite on EBS (I.3).
-2. Developer: create an IAM user or SSO profile for the CLI. Configure it locally as a named profile (`aws configure --profile …`) and give Claude the profile name, not the keys. Then check the free-tier plan (`aws freetier get-account-plan-state`) [Assumption: command not yet verified].
+2. Developer: create an IAM user or SSO profile for the CLI. Configure it locally as a named profile (`aws configure --profile …`) and give Claude the profile name, not the keys. Then check the free-tier plan (`aws freetier get-account-plan-state`). Result on 2026-11-30: the credit-based Free plan, $100 of credits, ends 2027-05-30.
 3. Create the Terraform state bucket with the CLI.
 4. Add the `Dockerfile`. Check locally that the image starts and serves `/api/health`.
 5. `terraform apply`: network, EC2, data volume, snapshots, S3, CloudFront, monitoring, budget. Confirm the SNS email subscription.
 6. Run `scripts/deploy.sh`. Open the CloudFront URL and check every feature by hand.
 7. Check that the dashboard shows data and that one alarm fires (for example, stop the container).
 8. Update `README.md`: a "Deploy" section and the public URL (PLAN II.5, §9, §12.2).
-9. After the review: `terraform destroy`, and delete the state bucket and the snapshots.
+9. After the review: remove `prevent_destroy` from the data volume in [compute.tf](../infra/compute.tf) (it also blocks `terraform destroy`), run `terraform destroy`, then delete the state bucket, the snapshots, and the IAM user `trial-issue-log-deployer`.

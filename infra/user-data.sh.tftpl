@@ -1,0 +1,26 @@
+#!/bin/bash
+set -euo pipefail
+
+dnf install -y docker amazon-cloudwatch-agent
+systemctl enable --now docker
+
+# The data volume is attached after the instance starts, so wait for it.
+for attempt in $(seq 1 60); do
+  [ -e ${data_device} ] && break
+  sleep 5
+done
+[ -e ${data_device} ] || { echo "Data volume ${data_device} not found" >&2; exit 1; }
+
+# Format only a blank volume. A replaced instance must keep the existing data.
+blkid ${data_device} || mkfs.ext4 -L appdata ${data_device}
+mkdir -p /data
+grep -q 'LABEL=appdata' /etc/fstab || echo 'LABEL=appdata /data ext4 defaults,nofail 0 2' >> /etc/fstab
+mount -a
+# uid 1000 is the "node" user that runs the API inside the container.
+chown 1000:1000 /data
+
+cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json <<'JSON'
+${cw_agent_config}
+JSON
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json

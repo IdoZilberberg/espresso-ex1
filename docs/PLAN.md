@@ -6,7 +6,7 @@ Source: [homework md](./Espresso%20home%20assignment%20-%20Founding%20Engineer.m
 
 1. Developer: review and approve the assumptions listed in I.4. → I.4
 2. Developer: write [`AI_NOTES.md`](../AI_NOTES.md) and [`PRODUCT_NOTES.md`](../PRODUCT_NOTES.md) (drafts with collected facts exist). → I.2, step 6
-3. Developer: Phase II, AWS deployment, then update the README (II.5). → II
+3. Developer: after the review, remove the AWS resources. → [DEPLOYMENT.md](DEPLOYMENT.md), step 9
 
 ---
 
@@ -85,6 +85,8 @@ Every step uses TDD (D7). Each feature gets its tests in the same step, not in s
 
 ## II. Phase II — Deploy on AWS free tier (outline only)
 
+Status on 2026-11-30: deployed. The outline below is the first draft. The requirements, decisions and components are in [AWS.md](AWS.md); the plan is in [DEPLOYMENT.md](DEPLOYMENT.md).
+
 **Definition of done:** the app is available at a public URL. The deployment can be repeated, and [`README.md`](../README.md) explains how (§9, §12.2).
 
 1. Check which free tier the AWS account has: the older 12-month free tier, or the credit-based plan for newer accounts. [Assumption: not checked yet.]
@@ -130,6 +132,7 @@ This section lists every decision the developer made explicitly, for the homewor
 | U25 | 2026-11-29 | All assets offline: fonts from npm (`@fontsource`), no requests to outside servers. | Not stated. | [`package.json`](../package.json) |
 | U26 | 2026-11-29 | Add "Future features" with a mobile app to [`PRODUCT_NOTES.md`](../PRODUCT_NOTES.md). | Not stated. | [`PRODUCT_NOTES.md`](../PRODUCT_NOTES.md) |
 | U27 | 2026-11-30 | Phase II database: keep SQLite, on its own EBS volume on the EC2 server. Not RDS Postgres for now. | Not stated. Postgres would change local development and tests. | [`DEPLOYMENT.md`](DEPLOYMENT.md) I.3, I.6 |
+| U28 | 2026-11-30 | No sign-in on the deployed app. | Outside the time box. Later options: a mocked user and password, or Amazon Cognito for real users or single sign-on. The developer does not favour Cognito: its user search is weak, which is inconvenient at scale. | [`AWS.md`](AWS.md) III.2 |
 
 ---
 

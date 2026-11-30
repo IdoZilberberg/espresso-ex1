@@ -79,7 +79,7 @@ Base path `/api`. JSON in and out. Bad input returns `400`:
 |---|---|---|
 | 1 | `GET /api/health` | `{ "status": "ok" }` |
 | 2 | `GET /api/issues?q=&status=&severity=&page=&pageSize=&sortBy=&sortDir=` | `{ items, total, page, pageSize }`. `sortBy`: `id`, `title`, `site`, `severity`, `status` or `createdAt` (default). `sortDir`: `asc` or `desc` (default) |
-| 3 | `GET /api/issues/stats` | `{ byStatus, bySeverity }` |
+| 3 | `GET /api/issues/stats` | `{ byStatus, bySeverity, byMonth }`. `byMonth` is `[{ month, count }]`, for example `{ "month": "2025-03", "count": 8 }` |
 | 4 | `GET /api/issues/:id` | One issue, or `404` |
 | 5 | `POST /api/issues` | `201` and the new issue. Status defaults to `open` |
 | 6 | `PATCH /api/issues/:id` | The updated issue. Send only the fields to change |
@@ -114,7 +114,7 @@ Colours, fonts and radii are set once in the Mantine theme ([`frontend/src/theme
 5. **ESM everywhere, compiled with SWC.** One module system. The API restarts in about one second after a change.
 6. **Sites have their own table.** The homework describes `site` as a text field. Here an issue points to a row in the Site table, so a typing mistake cannot create a new site, and each site has one location. Responses still include the site name in `site`. Create and update requests send `siteId`.
 7. **Default sort.** The table opens sorted by severity (Critical first), and newest first within each severity. The homework asks for newest first: click "Created" once. The API default is newest first.
-8. **Not done yet:** authentication, an audit trail of changes, and deployment to AWS. See [docs/PLAN.md](docs/PLAN.md).
+8. **Not done yet:** authentication and an audit trail of changes. See [docs/PLAN.md](docs/PLAN.md).
 
 ### Database
 
@@ -130,13 +130,26 @@ Colours, fonts and radii are set once in the Mantine theme ([`frontend/src/theme
 
 ## Deploy
 
-The app is **not deployed yet**. The requirements are in [docs/AWS.md](docs/AWS.md), and the proposal is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short:
+**Live app:** https://d3fbqnc68dj3ig.cloudfront.net (AWS, `us-east-1`). The requirements are in [docs/AWS.md](docs/AWS.md). The plan and every decision are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The components and a diagram are in [docs/AWS.md](docs/AWS.md).
 
-1. **Services:** Amazon CloudFront gives one HTTPS address. It serves the frontend from a private S3 bucket and sends `/api` to the API, which runs in Docker on one small EC2 server.
-2. **Why:** it fits the AWS free tier, the frontend needs no change and no cross-origin setup, and each part is easy to explain.
-3. **Process:** Terraform creates the resources. One script runs the tests, builds the image, uploads the frontend, runs the database migrations, restarts the API and checks `/api/health`. To roll back, it deploys the earlier version.
-4. **Practices:** no SSH port, secrets in AWS Parameter Store, monitoring with alarms, and a budget alert.
-5. **Open points:** the database on AWS is not decided (the proposal uses Postgres; the app uses SQLite today). The app has no sign-in, so anyone with the address could change the data.
+1. **Services:** Amazon CloudFront gives one HTTPS address. It serves the frontend from a private S3 bucket and sends `/api` to the API. The API runs in Docker on one `t3.micro` EC2 server. The SQLite file lives on its own EBS disk at `/data`, so it survives a server replacement.
+2. **Why:** it fits the AWS free tier, the frontend needs no change and no cross-origin setup, and local development stays the same.
+3. **Infrastructure:** Terraform in [infra/](infra/) creates every resource. The Terraform state is in an S3 bucket.
+4. **Release:** [scripts/deploy.sh](scripts/deploy.sh) runs the tests, builds the frontend and the API image (tagged with the git commit), uploads the frontend, and restarts the API through AWS Systems Manager. The container applies the database migrations when it starts. The script stops if the app code has uncommitted changes. Last, it checks `/api/health`. To roll back, check out the earlier commit and run the script again.
+5. **Practices:** no SSH port; the server accepts traffic only from CloudFront; no access keys on the server; daily disk snapshots, kept 7 days; a CloudWatch dashboard and four email alarms; a monthly budget alert.
+6. **No sign-in, on purpose:** it is outside the time box. Anyone with the address can change the data. See [docs/AWS.md](docs/AWS.md), III.2.
+
+To deploy from a new clone (needs the AWS CLI, Terraform and Docker):
+
+```sh
+export AWS_PROFILE=<your profile>
+cp infra/terraform.tfvars.example infra/terraform.tfvars   # set alert_email
+terraform -chdir=infra init
+terraform -chdir=infra apply
+scripts/deploy.sh
+```
+
+The state bucket name in `infra/versions.tf` belongs to one AWS account. Another account must create its own bucket first ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), step 3).
 
 ## Other documents
 

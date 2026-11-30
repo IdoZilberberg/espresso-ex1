@@ -8,3 +8,7 @@ coverage/
 test-results/
 playwright-report/
 server/src/generated/
+infra/.terraform/
+infra/*.tfvars
+*.tfstate
+*.tfstate.*
