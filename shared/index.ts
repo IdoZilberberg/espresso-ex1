@@ -107,9 +107,15 @@ export type TIssueListResponse = {
   pageSize: number;
 };
 
+export type TMonthCount = {
+  month: string;
+  count: number;
+};
+
 export type TIssueStats = {
   byStatus: Record<TStatus, number>;
   bySeverity: Record<TSeverity, number>;
+  byMonth: ReadonlyArray<TMonthCount>;
 };
 
 export type TImportRowError = {

@@ -2,6 +2,7 @@ import { Anchor, Group, Modal, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import type { JSX } from 'react';
 
+import { formatDateTime } from '../dates';
 import classes from './AppFooter.module.css';
 
 const CONTACT_EMAIL = 'izilberberg@gmail.com';
@@ -35,7 +36,7 @@ export const AppFooter = (): JSX.Element => {
         <span>Built as a home assignment by Ido Zilberberg © 2026</span>
       </Group>
       <div className={classes.buildInfo} data-testid="build-info">
-        Built {__BUILD_TIME__}
+        Built {formatDateTime(__BUILD_TIME__)}
       </div>
       <Modal opened={aboutOpened} onClose={closeAbout} title="About Trial Issue Log">
         <Text>

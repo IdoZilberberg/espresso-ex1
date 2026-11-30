@@ -11,6 +11,7 @@ import type {
   TIssueListResponse,
   TIssueStats,
   TIssueUpdate,
+  TMonthCount,
   TSortDirection,
 } from '#shared';
 
@@ -125,9 +126,10 @@ export class IssuesService {
   }
 
   async stats(): Promise<TIssueStats> {
-    const [byStatusRows, bySeverityRows] = await Promise.all([
+    const [byStatusRows, bySeverityRows, byMonth] = await Promise.all([
       this.prisma.issue.groupBy({ by: ['status'], _count: { _all: true } }),
       this.prisma.issue.groupBy({ by: ['severity'], _count: { _all: true } }),
+      this.countByMonth(),
     ]);
     const byStatus = Object.fromEntries(
       STATUSES.map((status) => [status, 0]),
@@ -137,7 +139,27 @@ export class IssuesService {
     ) as TIssueStats['bySeverity'];
     for (const row of byStatusRows) byStatus[row.status] = row._count._all;
     for (const row of bySeverityRows) bySeverity[row.severity] = row._count._all;
-    return { byStatus, bySeverity };
+    return { byStatus, bySeverity, byMonth };
+  }
+
+  // Prisma groupBy cannot group by part of a date. strftime() converts the stored offset to UTC.
+  private async countByMonth(): Promise<TMonthCount[]> {
+    const rows = await this.prisma.$queryRaw<Array<{ month: string; count: number | bigint }>>(
+      Prisma.sql`SELECT strftime('%Y-%m', createdAt) AS month, COUNT(*) AS count
+                 FROM Issue GROUP BY month ORDER BY month`,
+    );
+    const countByMonth = new Map(rows.map((row) => [row.month, Number(row.count)]));
+    const first = rows.at(0)?.month;
+    const last = rows.at(-1)?.month;
+    if (!first || !last) return [];
+
+    const result: TMonthCount[] = [];
+    const cursor = new Date(`${first}-01T00:00:00Z`);
+    for (let month = first; month <= last; month = cursor.toISOString().slice(0, 7)) {
+      result.push({ month, count: countByMonth.get(month) ?? 0 });
+      cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+    }
+    return result;
   }
 
   async findOne(id: number): Promise<TIssue> {

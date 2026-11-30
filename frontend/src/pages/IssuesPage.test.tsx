@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { TImportResult, TIssue, TIssueListResponse, TSite } from '#shared';
 
 import { IssuesPage } from './IssuesPage';
+import { formatDateTime } from '../dates';
 import { jsonResponse, renderWithProviders, stubFetch } from '../testUtils';
 
 const makeIssue = (overrides: Partial<TIssue>): TIssue => ({
@@ -210,6 +211,31 @@ describe('IssuesPage list and filters', () => {
     expect(screen.getByRole('button', { name: 'Default sort' })).toBeDisabled();
   });
 
+  it('shows the created date in the table with the app date format', async () => {
+    stubIssuesApi(listResponse([OPEN_ISSUE]));
+    renderWithProviders(<IssuesPage />);
+
+    const row = await screen.findByTestId('issue-row');
+
+    expect(row).toHaveTextContent(formatDateTime(OPEN_ISSUE.createdAt));
+  });
+
+  it('puts the Default sort button in the Created header, with a tooltip', async () => {
+    stubIssuesApi(listResponse([OPEN_ISSUE]));
+    renderWithProviders(<IssuesPage />);
+    const user = userEvent.setup();
+    await screen.findByTestId('issue-row');
+
+    const createdHeader = screen.getByRole('columnheader', { name: /Created/ });
+    const resetButton = within(createdHeader).getByRole('button', { name: 'Default sort' });
+    await user.click(screen.getByTestId('sort-title'));
+    await user.hover(resetButton);
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Default sort: Severity → Created',
+    );
+  });
+
   it('the Default sort button restores severity descending', async () => {
     const calls = stubIssuesApi(listResponse([OPEN_ISSUE]));
     renderWithProviders(<IssuesPage />);
@@ -325,8 +351,8 @@ describe('IssuesPage row actions', () => {
       'Site-101',
       'Major',
       'In Progress',
-      new Date(issue.createdAt).toLocaleString(),
-      new Date(issue.updatedAt).toLocaleString(),
+      formatDateTime(issue.createdAt),
+      formatDateTime(issue.updatedAt),
     ]) {
       expect(dialog).toHaveTextContent(text);
     }

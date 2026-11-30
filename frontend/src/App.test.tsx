@@ -14,6 +14,7 @@ describe('App navigation', () => {
             body: {
               byStatus: { open: 1, in_progress: 0, resolved: 0 },
               bySeverity: { minor: 1, major: 0, critical: 0 },
+              byMonth: [{ month: '2025-05', count: 1 }],
             },
           })
         : jsonResponse({ body: { items: [], total: 0, page: 1, pageSize: 20 } });

@@ -1,70 +1,44 @@
 # AI Notes
 
+I wrote this myself with a bit of AI touch ups for grammar.
+
 ## 1. What I asked the AI to build, and what I wrote or changed myself
 
-### My comments
-
 1.1 I asked the AI to create a 3-tier app (front, back, db). 
-I decided on the high-level techs, either from personal experience or by comparing options provided by Claude. 
+I decided on all high-level techs, either from personal experience or by comparing options provided by Claude. 
 
-1.2 I optimized for simplicity of development, less code, and best practices. 
-The rationale is that given this is a POC-style project, I want it up and running in a short time, and to have fast iteration (which makes a dramatic difference in dev speed and quality in my experience). 
+1.2 I optimized for these:
+- Simplicity of development - this is a POC-style project, I want it up and running in a short time, and to have fast iteration (which makes a dramatic difference in dev speed and quality in my experience). 
+- Best practices - don't use less known or very new frameworks.
 
-### Claude comments
+1.3 Asked Opus to make the plan and also write [`docs/PLAN.md`](docs/PLAN.md). Then had a couple of Sonnet subagents implement it. Most of the smaller changes afterwards were with Sonnet. Sometimes Sonnet would seem to drift so I switched to Opus.
 
-1.3 The developer made every stack and process decision (see [`docs/PLAN.md`](docs/PLAN.md), section III). The AI (Claude Code, Opus) proposed options and wrote the plan.
-
-1.4 The AI wrote the shared contract, the E2E test and the README. Two Sonnet subagents wrote the server and the frontend in parallel, test-first.
+1.4 I did not go all out with Claude by using Fable, launching a /goal and letting it iterate on its own. 
+I don't have the Fable tokens for it on my home Pro plan, and the spec was simple enough to let Opus+Sonnet do the initial run of scaffolding the app and then refine myself with some back and forth. The app is super quick to launch so iterations were fast.
 
 ## 2. One place where the AI was wrong, and how I noticed
 
-### My comments
+One case which seems minor but is indicative of why an experienced human developer is useful:
+Claude initially created a monorepo with 3 separate node_modules (for frontend, server and shared). This in itself is a smell - there is no need for it and I had Claude redo this with one node_modules. 
 
-2.1 In the choice between having 2 module systems - CommonJS for backend (Jest needed it) and ESM for frontend - vs having a single module system - ESM for all - I chose ESM for all the repo, even though it meant using Vitest, which I had never worked with. I consulted and found that Vitest is quite similar to Jest, which I already knew, and the benefit was a simpler arch throughout the app.
+But then, on top of that, Claude tried to run an "npm dedupe" command to get rid of the extra node_modules. I was not familiar with what dedupe does, but still this smelled wrong so I stopped it mid-way and told Claude I want drastic refactoring instead of taking a cautious and complex approach. Over time I noticed Claude would do too much work and achieve too little - this case called for a more aggressive action because this app is in an initial stage and Claude's decision would have subtly kept dependencies we don't need.
 
-2.2 Testing / DB
+BTW, this is something to watch for in code reviews between developers - *make sure we don't let Claude introduce undue complexity*.
 
-### My comments
-
-To do: add my comments
-
-### Claude comments
-
-Candidates:
-
-2.3 The first search used Prisma `contains` (SQL `LIKE`). A test showed that `_` matched any character. The fix uses a literal match.
-
-2.4 The AI first recommended a CommonJS server with Jest. It also wrote that `:memory:` SQLite would work for tests, which is not true with Prisma.
-
-2.5 When logging developer decisions, the AI wrote reasons the developer never gave. The AI caught this and replaced them with "Not stated".
 
 ## 3. One AI suggestion I rejected, and why
 
-### My comments
+Well, here are 3 things - the first two are architectural so the choice here is significant. The third one is common-sense but it's not something I'd expect Claude to be able to figure out.
 
-3.1 Claude suggested using Espresso in the app's wording. I rejected it on the grounds of this app being a simple demo that must not confuse any reader with any affiliation to the real company.
+3.1 Claude recommended CommonJS for the server, to keep using Jest as the testing framework. This would have introduced 2 module systems in the same repo (frontend uses ESM).
+I chose ESM everywhere with Vitest instead of Jest, to avoid two competing module systems.
 
-3.2 UI changes I asked for after using the app:
+3.2 I chose SQLite over Postgres for simplicity in both local development and AWS deployment.
+The initial development has a lot of fast iterations. Once this settles a bit we can move to Postgres still at low cost, and use AWS RDS. Claude initially suggested Postgres (AWS RDS) for AWS.
 
-3.2.1 A Clear button resets the search, status and severity filters above the Issues table.
-
-3.2.2 The Issues table sorts on its 6 columns, starting with a read-only ID column (the database ID). The API sorts, so the order covers all pages, not only the current page.
-
-3.2.2.1 The table opens sorted by severity (Critical first), newest first within each severity. A small X next to ID ("Default sort") restores this order.
-
-3.2.3 The "Actions" heading is gone, so the row buttons do not look like a 6th data column.
-
-3.2.4 Create Issue moved into a dialog, opened by a "+ Create Issue" button (plus icon) at the top right.
-
-3.2.5 The app name and titles now use the body sans-serif font (Inter Tight), not the serif font.
-
-Candidate: the AI recommended CommonJS for the server, to keep Jest. The developer chose ESM everywhere with Vitest, to avoid two competing module systems.
-
-3.3 Sometimes Claude need to be kicked to be unblocked - for example it kept asking about migrating the DB on every schema change until I explained at some length that this is a POC and it should just change the schema and fix the data - on prod we would of course do a proper migration.
+3.3 Claude suggested using Espresso in the app's wording. I rejected it on the grounds of this app being a simple demo that must not confuse any reader with any affiliation to the real company.
 
 ## 4. Roughly how long I spent in total
-
-### My comments
 
 4.1 About 3-4 hours on Phase I:
 
@@ -78,6 +52,6 @@ Candidate: the AI recommended CommonJS for the server, to keep Jest. The develop
 
 4.1.5 Revisiting the tests
 
-4.2 <TODO: estimate Phase II: AWS>
+4.2 *TODO*: estimate Phase II: AWS
 
 Not implemented yet. If I don't get to it, this is how this section remains.

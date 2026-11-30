@@ -259,7 +259,48 @@ describe('issue list and stats', () => {
     expect(response.body).toEqual({
       byStatus: { open: 4, in_progress: 1, resolved: 1 },
       bySeverity: { minor: 3, major: 2, critical: 1 },
+      byMonth: [{ month: '2025-05', count: 6 }],
     });
+  });
+});
+
+describe('stats by month', () => {
+  const { app, http } = useTestApp();
+
+  beforeAll(async () => {
+    const prisma = app().get(PrismaService);
+    const site = await prisma.site.create({ data: { name: 'Site-1', location: 'US' } });
+    const createdAtValues = [
+      '2025-01-31T23:59:59Z',
+      '2025-02-01T00:00:00Z',
+      '2025-02-28T23:59:59Z',
+      '2025-05-15T12:00:00Z',
+    ];
+    for (const value of createdAtValues) {
+      const createdAt = new Date(value);
+      await prisma.issue.create({
+        data: {
+          title: value,
+          description: 'd',
+          severity: 'minor',
+          siteId: site.id,
+          createdAt,
+          updatedAt: createdAt,
+        },
+      });
+    }
+  });
+
+  it('counts each UTC month in order and fills empty months with zero', async () => {
+    const response = await http().get('/api/issues/stats');
+    expect(response.status).toBe(200);
+    expect(response.body.byMonth).toEqual([
+      { month: '2025-01', count: 1 },
+      { month: '2025-02', count: 2 },
+      { month: '2025-03', count: 0 },
+      { month: '2025-04', count: 0 },
+      { month: '2025-05', count: 1 },
+    ]);
   });
 });
 
@@ -272,6 +313,7 @@ describe('stats on an empty database', () => {
     expect(response.body).toEqual({
       byStatus: { open: 0, in_progress: 0, resolved: 0 },
       bySeverity: { minor: 0, major: 0, critical: 0 },
+      byMonth: [],
     });
   });
 });

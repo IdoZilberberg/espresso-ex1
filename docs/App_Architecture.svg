@@ -74,7 +74,7 @@ svg {
 
     <!-- monorepo -->
     <rect x="8" y="8" width="1184" height="718" rx="14" class="frame"/>
-    <text x="24" y="34" class="frame-lbl">trial-issue-log · one package.json · one node_modules · ESM · TypeScript</text>
+    <text x="24" y="34" class="frame-lbl">trial-issue-log · ESM · TypeScript</text>
 
     <!-- ============ FRONTEND ============ -->
     <rect x="24" y="52" width="330" height="538" rx="12" class="col-fe"/>
@@ -147,7 +147,7 @@ svg {
     <!-- ============ DATABASE ============ -->
     <rect x="834" y="52" width="340" height="538" rx="12" class="col-db"/>
     <text x="850" y="80" class="h">db/</text>
-    <text x="850" y="98" class="sub">SQLite · schema.prisma · migrations/</text>
+    <text x="850" y="98" class="sub">SQLite · Prisma</text>
 
     <!-- Issue -->
     <rect x="850" y="114" width="280" height="204" rx="6" class="tbl"/>

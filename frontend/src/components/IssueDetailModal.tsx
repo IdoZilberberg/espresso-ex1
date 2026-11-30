@@ -3,6 +3,7 @@ import type { JSX } from 'react';
 
 import type { TIssue } from '#shared';
 
+import { formatDateTime } from '../dates';
 import { SEVERITY_META, STATUS_META } from '../labels';
 import classes from './IssueDetailModal.module.css';
 
@@ -31,8 +32,8 @@ export const IssueDetailModal = ({ issue, onClose }: TProps): JSX.Element => {
         </Badge>
       ),
     },
-    { label: 'Created', value: new Date(issue.createdAt).toLocaleString() },
-    { label: 'Updated', value: new Date(issue.updatedAt).toLocaleString() },
+    { label: 'Created', value: formatDateTime(issue.createdAt) },
+    { label: 'Updated', value: formatDateTime(issue.updatedAt) },
   ];
 
   return (

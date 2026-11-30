@@ -42,10 +42,10 @@ describe('AppFooter', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the build time as an ISO 8601 timestamp', () => {
+  it('shows the build time in the app date format', () => {
     renderWithProviders(<AppFooter />);
     expect(screen.getByTestId('build-info')).toHaveTextContent(
-      /^Built \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/,
+      /^Built [A-Z][a-z]{2} \d{2} \d{4}, \d{2}:\d{2}$/,
     );
   });
 });

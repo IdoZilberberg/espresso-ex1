@@ -129,6 +129,7 @@ This section lists every decision the developer made explicitly, for the homewor
 | U24 | 2026-11-29 | Styling follows Mantine best practice: theme in `theme.ts`, CSS modules for our components. Replaces the request for CSS that is fully separate from the TSX. | Not stated. | [`README.md`](../README.md) "Styling" |
 | U25 | 2026-11-29 | All assets offline: fonts from npm (`@fontsource`), no requests to outside servers. | Not stated. | [`package.json`](../package.json) |
 | U26 | 2026-11-29 | Add "Future features" with a mobile app to [`PRODUCT_NOTES.md`](../PRODUCT_NOTES.md). | Not stated. | [`PRODUCT_NOTES.md`](../PRODUCT_NOTES.md) |
+| U27 | 2026-11-30 | Phase II database: keep SQLite, on its own EBS volume on the EC2 server. Not RDS Postgres for now. | Not stated. Postgres would change local development and tests. | [`DEPLOYMENT.md`](DEPLOYMENT.md) I.3, I.6 |
 
 ---
 

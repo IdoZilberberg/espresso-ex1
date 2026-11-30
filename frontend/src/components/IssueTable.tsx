@@ -17,6 +17,7 @@ import type { JSX } from 'react';
 import type { TIssue, TSortDirection, TSortField } from '#shared';
 
 import { useUpdateIssue } from '../api/issueQueries';
+import { formatDateTime } from '../dates';
 import { SEVERITY_META, STATUS_META } from '../labels';
 import { DeleteIssueModal } from './DeleteIssueModal';
 import { IssueDetailModal } from './IssueDetailModal';
@@ -86,12 +87,12 @@ export const IssueTable = ({ issues, sort, onSortChange }: TProps): JSX.Element 
                         <SortIcon size={SORT_ICON_SIZE} opacity={isSorted ? 1 : 0.4} />
                       </Group>
                     </UnstyledButton>
-                    {field === 'id' && (
-                      <Tooltip label="Default sort">
+                    {field === 'createdAt' && (
+                      <Tooltip label="Default sort: Severity → Created">
                         <ActionIcon
-                          size="xs"
-                          variant="subtle"
-                          color="gray"
+                          size="sm"
+                          variant="filled"
+                          color="blue"
                           aria-label="Default sort"
                           disabled={isDefaultSort}
                           onClick={() => onSortChange(DEFAULT_SORT)}
@@ -136,7 +137,7 @@ export const IssueTable = ({ issues, sort, onSortChange }: TProps): JSX.Element 
                   {STATUS_META[issue.status].label}
                 </Badge>
               </Table.Td>
-              <Table.Td>{new Date(issue.createdAt).toLocaleString()}</Table.Td>
+              <Table.Td>{formatDateTime(issue.createdAt)}</Table.Td>
               <Table.Td>
                 <Group gap="xs" wrap="nowrap" justify="flex-end">
                   <Button
