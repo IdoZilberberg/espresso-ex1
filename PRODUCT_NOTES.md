@@ -46,7 +46,7 @@ Text search over a large dataset may require a specialized DB (e.g. Elastic) or 
 
 ### Overall nature of the system
 I assume it's like a ticketing / Procurement / Expenses system because I'm familiar with these systems.
-Quite likely that the personas using the system, the data flow (creating issues, transition between statuses, editing) is entirely different from what I had in mind.
+It's quite likely the personas using the system, the data flow (creating issues, transition between statuses, editing) is entirely different from what I had in mind.
 
 ### AI in the app itself
 The app itself does not have any chatbot or any other API-based AI. The app is fully deterministic. A first step can be a chatbot used to help fill in the initial Issue form, but the decision to create the issue rests on the user clicking "Create". This at least prevents accidental creation of incorrect issues. 
