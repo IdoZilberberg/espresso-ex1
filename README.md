@@ -14,6 +14,8 @@ Three tiers, in one npm package with one `node_modules`:
 
 The plan and every decision, with reasons, are in [docs/PLAN.md](docs/PLAN.md).
 
+![Component diagram: frontend, server and database tiers, the shared contract and the tests](docs/architecture.svg)
+
 ## Repository access
 
 This repository is private. To review it, ask the owner to add your GitHub account as a collaborator.

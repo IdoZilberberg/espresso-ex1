@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 734" width="1200" height="734" role="img" aria-label="Component diagram: frontend, server and database tiers, shared contract and tests in one repository">
+    <style>
+svg {
+    --bg: #f7f8fa; --fg: #1f2933; --muted: #66727f; --line: #8a96a3; --frame: #c9d1da;
+    --fe: #eaf2fe; --fe-line: #a9c6f5; --fe-strong: #d3e3fc;
+    --be: #e9f7ef; --be-line: #9fd6b5; --be-strong: #cdeedb;
+    --db: #fdf4e3; --db-line: #ecc98a; --db-strong: #f8e3bb;
+    --sh: #f2edfc; --sh-line: #c6b5ef;
+    --ts: #f1f3f5; --ts-line: #c4cbd2;
+    --card: #ffffff;
+    --sans: Inter, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+@media (prefers-color-scheme: dark) { svg {
+    --bg: #15191e; --fg: #e3e8ee; --muted: #9aa5b1; --line: #7d8894; --frame: #39424c;
+    --fe: #1a2636; --fe-line: #3f6496; --fe-strong: #22344d;
+    --be: #172a21; --be-line: #3d7d5a; --be-strong: #1f3a2c;
+    --db: #2c2517; --db-line: #8a6d33; --db-strong: #3b311c;
+    --sh: #241f33; --sh-line: #65569a;
+    --ts: #1f2329; --ts-line: #48515b;
+    --card: #1c2127; 
+  } }
+.bg { fill: var(--bg); }
+.frame { fill: none; stroke: var(--frame); stroke-dasharray: 6 5; }
+  .col-fe { fill: var(--fe); stroke: var(--fe-line); }
+  .col-be { fill: var(--be); stroke: var(--be-line); }
+  .col-db { fill: var(--db); stroke: var(--db-line); }
+  .col-sh { fill: var(--sh); stroke: var(--sh-line); }
+  .col-ts { fill: var(--ts); stroke: var(--ts-line); }
+  .grp { fill: var(--card); fill-opacity: .55; stroke-dasharray: 3 3; }
+  .grp.fe { stroke: var(--fe-line); } .grp.be { stroke: var(--be-line); }
+  .pill { fill: var(--card); }
+  .pill.fe { stroke: var(--fe-line); } .pill.be { stroke: var(--be-line); }
+  .pill.db { stroke: var(--db-line); } .pill.sh { stroke: var(--sh-line); } .pill.ts { stroke: var(--ts-line); }
+  .pill.strong-fe { fill: var(--fe-strong); stroke: var(--fe-line); }
+  .pill.strong-be { fill: var(--be-strong); stroke: var(--be-line); }
+  .dashed { stroke-dasharray: 4 3; }
+  .tbl { fill: var(--card); stroke: var(--db-line); }
+  .tbl-head { fill: var(--db-strong); stroke: var(--db-line); }
+  .tbl-sep { stroke: var(--db-line); stroke-opacity: .5; }
+
+  text { fill: var(--fg); font-family: var(--sans); }
+  .h { font-size: 16px; font-weight: 600; font-family: var(--mono); }
+  .sub { font-size: 11px; fill: var(--muted); }
+  .lbl { font-size: 10.5px; fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+  .p { font-size: 12px; font-weight: 500; }
+  .m { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+  .mc { font-family: var(--mono); font-size: 11px; }
+  .key { font-family: var(--mono); font-size: 9.5px; font-weight: 500; fill: var(--muted); }
+  .frame-lbl { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .c { text-anchor: middle; dominant-baseline: central; }
+  .mid { dominant-baseline: central; }
+  .end { text-anchor: end; }
+
+  .wire { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  .wire.imp { stroke-dasharray: 5 4; stroke-width: 1.3; }
+  .arrow { fill: var(--line); }
+  .wire-tag { fill: var(--bg); stroke: var(--line); }
+  .wire-txt { font-family: var(--mono); font-size: 9px; fill: var(--fg); }
+  .rel { fill: none; stroke: var(--db-line); stroke-width: 1.6; }
+  .card-txt { font-size: 11px; font-weight: 600; fill: var(--muted); font-family: var(--mono); }
+</style>
+    <title>Trial Issue Log · components</title>
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 Z" class="arrow"/>
+      </marker>
+    </defs>
+    <rect width="1200" height="734" class="bg"/>
+
+    <!-- legend -->
+    <line x1="840" y1="30" x2="866" y2="30" class="wire" marker-end="url(#ah)"/><text x="874" y="30" class="sub mid">runtime call</text>
+    <line x1="980" y1="30" x2="1006" y2="30" class="wire imp" marker-end="url(#ah)"/><text x="1014" y="30" class="sub mid">compile-time import</text>
+
+    <!-- monorepo -->
+    <rect x="8" y="8" width="1184" height="718" rx="14" class="frame"/>
+    <text x="24" y="34" class="frame-lbl">trial-issue-log · one package.json · one node_modules · ESM · TypeScript</text>
+
+    <!-- ============ FRONTEND ============ -->
+    <rect x="24" y="52" width="330" height="538" rx="12" class="col-fe"/>
+    <text x="40" y="80" class="h">frontend/</text>
+    <text x="40" y="98" class="sub">React 19 · Vite 8 · Mantine 9 · TanStack Query</text>
+
+    <rect x="40" y="114" width="298" height="66" rx="8" class="grp fe"/>
+    <text x="52" y="132" class="lbl">App.tsx · React Router</text>
+    <rect x="52" y="144" width="70" height="26" rx="13" class="pill strong-fe"/><text x="87" y="157" class="p c">Issues</text>
+    <rect x="130" y="144" width="92" height="26" rx="13" class="pill strong-fe"/><text x="176" y="157" class="p c">Dashboard</text>
+    <rect x="256" y="144" width="70" height="26" rx="13" class="pill strong-fe"/><text x="291" y="157" class="p c">Admin</text>
+
+    <rect x="40" y="194" width="298" height="72" rx="8" class="grp fe"/>
+    <text x="52" y="212" class="lbl">pages/</text>
+    <rect x="52" y="224" width="88" height="28" rx="6" class="pill fe"/><text x="96" y="238" class="p c">IssuesPage</text>
+    <rect x="146" y="224" width="104" height="28" rx="6" class="pill fe"/><text x="198" y="238" class="p c">DashboardPage</text>
+    <rect x="256" y="224" width="74" height="28" rx="6" class="pill fe"/><text x="293" y="238" class="p c">AdminPage</text>
+
+    <rect x="40" y="280" width="298" height="170" rx="8" class="grp fe"/>
+    <text x="52" y="298" class="lbl">components/</text>
+    <rect x="52" y="310" width="136" height="28" rx="6" class="pill fe"/><text x="120" y="324" class="p c">IssueTable</text>
+    <rect x="196" y="310" width="136" height="28" rx="6" class="pill fe"/><text x="264" y="324" class="p c">IssueForm</text>
+    <rect x="52" y="344" width="136" height="28" rx="6" class="pill fe"/><text x="120" y="358" class="p c">IssueDetailModal</text>
+    <rect x="196" y="344" width="136" height="28" rx="6" class="pill fe"/><text x="264" y="358" class="p c">DeleteIssueModal</text>
+    <rect x="52" y="378" width="136" height="28" rx="6" class="pill fe"/><text x="120" y="392" class="p c">ImportCsvButton</text>
+    <rect x="196" y="378" width="136" height="28" rx="6" class="pill fe"/><text x="264" y="392" class="p c">FeedbackWidget</text>
+    <rect x="52" y="412" width="136" height="28" rx="6" class="pill fe"/><text x="120" y="426" class="p c">AppFooter</text>
+    <rect x="196" y="412" width="136" height="28" rx="6" class="pill fe"/><text x="264" y="426" class="p c">theme.ts</text>
+
+    <rect x="40" y="464" width="298" height="110" rx="8" class="grp fe"/>
+    <text x="52" y="482" class="lbl">api/</text>
+    <rect x="52" y="494" width="280" height="28" rx="6" class="pill strong-fe"/><text x="192" y="508" class="p c">apiClient · fetch</text>
+    <rect x="52" y="530" width="136" height="28" rx="6" class="pill fe"/><text x="120" y="544" class="p c">issueQueries</text>
+    <rect x="196" y="530" width="136" height="28" rx="6" class="pill fe"/><text x="264" y="544" class="p c">siteQueries</text>
+
+    <!-- ============ SERVER ============ -->
+    <rect x="424" y="52" width="340" height="538" rx="12" class="col-be"/>
+    <text x="440" y="80" class="h">server/</text>
+    <text x="440" y="98" class="sub">NestJS 12 · Express · SWC</text>
+
+    <rect x="440" y="114" width="308" height="34" rx="6" class="pill strong-be"/><text x="594" y="131" class="p c">main.ts · AppModule</text>
+    <rect x="440" y="160" width="150" height="34" rx="6" class="pill be"/><text x="515" y="177" class="p c">ZodValidationPipe</text>
+    <rect x="598" y="160" width="150" height="34" rx="6" class="pill be"/><text x="673" y="177" class="p c">ApiExceptionFilter</text>
+
+    <rect x="440" y="208" width="308" height="150" rx="8" class="grp be"/>
+    <text x="452" y="226" class="lbl">controllers</text>
+    <rect x="452" y="236" width="284" height="32" rx="6" class="pill be"/>
+    <text x="464" y="252" class="p mid">IssuesController</text><text x="724" y="252" class="m mid end">/api/issues/*</text>
+    <rect x="452" y="276" width="284" height="32" rx="6" class="pill be"/>
+    <text x="464" y="292" class="p mid">SitesController</text><text x="724" y="292" class="m mid end">/api/sites</text>
+    <rect x="452" y="316" width="284" height="32" rx="6" class="pill be"/>
+    <text x="464" y="332" class="p mid">HealthController</text><text x="724" y="332" class="m mid end">/api/health</text>
+
+    <line x1="594" y1="358" x2="594" y2="374" class="wire" marker-end="url(#ah)"/>
+
+    <rect x="440" y="376" width="308" height="108" rx="8" class="grp be"/>
+    <text x="452" y="394" class="lbl">services</text>
+    <rect x="452" y="404" width="284" height="32" rx="6" class="pill be"/>
+    <text x="464" y="420" class="p mid">IssuesService</text><text x="724" y="420" class="m mid end">filter · sort · CSV</text>
+    <rect x="452" y="442" width="284" height="32" rx="6" class="pill be"/>
+    <text x="464" y="458" class="p mid">SitesService</text><text x="724" y="458" class="m mid end">list · create</text>
+
+    <line x1="594" y1="484" x2="594" y2="498" class="wire" marker-end="url(#ah)"/>
+
+    <rect x="440" y="500" width="308" height="34" rx="6" class="pill strong-be"/>
+    <text x="452" y="517" class="p mid">PrismaService</text><text x="736" y="517" class="m mid end">Prisma 7 · better-sqlite3</text>
+    <rect x="440" y="546" width="308" height="30" rx="6" class="pill be dashed"/>
+    <text x="452" y="561" class="p mid">seed.ts</text><text x="736" y="561" class="m mid end">sites + issues.csv</text>
+
+    <!-- ============ DATABASE ============ -->
+    <rect x="834" y="52" width="340" height="538" rx="12" class="col-db"/>
+    <text x="850" y="80" class="h">db/</text>
+    <text x="850" y="98" class="sub">SQLite · schema.prisma · migrations/</text>
+
+    <!-- Issue -->
+    <rect x="850" y="114" width="280" height="204" rx="6" class="tbl"/>
+    <path d="M856 114 H1124 A6 6 0 0 1 1130 120 V142 H850 V120 A6 6 0 0 1 856 114 Z" class="tbl-head"/>
+    <text x="862" y="128" class="p mid">Issue</text>
+    <line x1="850" y1="164" x2="1130" y2="164" class="tbl-sep"/>
+    <line x1="850" y1="186" x2="1130" y2="186" class="tbl-sep"/>
+    <line x1="850" y1="208" x2="1130" y2="208" class="tbl-sep"/>
+    <line x1="850" y1="230" x2="1130" y2="230" class="tbl-sep"/>
+    <line x1="850" y1="252" x2="1130" y2="252" class="tbl-sep"/>
+    <line x1="850" y1="274" x2="1130" y2="274" class="tbl-sep"/>
+    <line x1="850" y1="296" x2="1130" y2="296" class="tbl-sep"/>
+    <text x="862" y="153" class="mc mid">id</text><text x="960" y="153" class="m mid">Int</text><text x="1120" y="153" class="key mid end">PK</text>
+    <text x="862" y="175" class="mc mid">title</text><text x="960" y="175" class="m mid">String</text>
+    <text x="862" y="197" class="mc mid">description</text><text x="960" y="197" class="m mid">String</text>
+    <text x="862" y="219" class="mc mid">siteId</text><text x="960" y="219" class="m mid">Int</text><text x="1120" y="219" class="key mid end">FK</text>
+    <text x="862" y="241" class="mc mid">severity</text><text x="960" y="241" class="m mid">minor/major/critical</text>
+    <text x="862" y="263" class="mc mid">status</text><text x="960" y="263" class="m mid">open/in_progress/resolved</text>
+    <text x="862" y="285" class="mc mid">createdAt</text><text x="960" y="285" class="m mid">DateTime</text>
+    <text x="862" y="307" class="mc mid">updatedAt</text><text x="960" y="307" class="m mid">DateTime</text>
+
+    <!-- Site -->
+    <rect x="850" y="356" width="280" height="116" rx="6" class="tbl"/>
+    <path d="M856 356 H1124 A6 6 0 0 1 1130 362 V384 H850 V362 A6 6 0 0 1 856 356 Z" class="tbl-head"/>
+    <text x="862" y="370" class="p mid">Site</text>
+    <line x1="850" y1="406" x2="1130" y2="406" class="tbl-sep"/>
+    <line x1="850" y1="428" x2="1130" y2="428" class="tbl-sep"/>
+    <line x1="850" y1="450" x2="1130" y2="450" class="tbl-sep"/>
+    <text x="862" y="395" class="mc mid">id</text><text x="960" y="395" class="m mid">Int</text><text x="1120" y="395" class="key mid end">PK</text>
+    <text x="862" y="417" class="mc mid">name</text><text x="960" y="417" class="m mid">String</text><text x="1120" y="417" class="key mid end">UNIQUE</text>
+    <text x="862" y="439" class="mc mid">location</text><text x="960" y="439" class="m mid">US/UK/EU/JP</text>
+    <text x="862" y="461" class="mc mid">createdAt</text><text x="960" y="461" class="m mid">DateTime</text>
+
+    <!-- Site 1 — N Issue -->
+    <path d="M1130 219 H1152 V395 H1130" class="rel"/>
+    <text x="1160" y="395" class="key mid">1</text>
+    <text x="1160" y="219" class="key mid">N</text>
+
+    <text x="850" y="496" class="lbl">indexes</text>
+    <text x="850" y="514" class="m">status · severity · createdAt · siteId</text>
+    <rect x="850" y="538" width="280" height="30" rx="6" class="pill db"/>
+    <text x="990" y="553" class="mc c">db/dev.db</text>
+
+    <!-- ============ CONNECTIONS ============ -->
+    <path d="M338 508 C392 508 386 252 452 252" class="wire" marker-end="url(#ah)"/>
+    <rect x="353" y="380" width="72" height="34" rx="6" class="wire-tag"/>
+    <text x="389" y="391" class="wire-txt c">HTTP /api</text>
+    <text x="389" y="404" class="wire-txt c">:5173→:3000</text>
+
+    <path d="M748 517 C800 517 790 216 850 216" class="wire" marker-end="url(#ah)"/>
+    <rect x="766" y="350" width="66" height="34" rx="6" class="wire-tag"/>
+    <text x="799" y="361" class="wire-txt c">SQL</text>
+    <text x="799" y="374" class="wire-txt c">Prisma</text>
+
+    <!-- ============ SHARED ============ -->
+    <rect x="24" y="614" width="740" height="96" rx="12" class="col-sh"/>
+    <text x="40" y="640" class="h">shared/</text>
+    <text x="120" y="640" class="sub">Zod 4 schemas + types · #shared</text>
+    <rect x="40" y="660" width="112" height="30" rx="6" class="pill sh"/><text x="96" y="675" class="mc c">issueCreate</text>
+    <rect x="158" y="660" width="112" height="30" rx="6" class="pill sh"/><text x="214" y="675" class="mc c">issueUpdate</text>
+    <rect x="276" y="660" width="112" height="30" rx="6" class="pill sh"/><text x="332" y="675" class="mc c">issueListQuery</text>
+    <rect x="394" y="660" width="112" height="30" rx="6" class="pill sh"/><text x="450" y="675" class="mc c">siteCreate</text>
+    <rect x="512" y="660" width="112" height="30" rx="6" class="pill sh"/><text x="568" y="675" class="mc c">csvIssueRow</text>
+    <rect x="630" y="660" width="118" height="30" rx="6" class="pill sh"/><text x="689" y="675" class="mc c">TIssue · TSite</text>
+
+    <line x1="189" y1="614" x2="189" y2="592" class="wire imp" marker-end="url(#ah)"/>
+    <line x1="594" y1="614" x2="594" y2="592" class="wire imp" marker-end="url(#ah)"/>
+
+    <!-- ============ TESTS ============ -->
+    <rect x="834" y="614" width="340" height="96" rx="12" class="col-ts"/>
+    <text x="850" y="640" class="h">tests</text>
+    <text x="910" y="640" class="sub">npm test</text>
+    <rect x="850" y="652" width="150" height="24" rx="6" class="pill ts"/><text x="925" y="664" class="mc c">Vitest · API</text>
+    <rect x="1008" y="652" width="150" height="24" rx="6" class="pill ts"/><text x="1083" y="664" class="mc c">Vitest · shared</text>
+    <rect x="850" y="680" width="150" height="24" rx="6" class="pill ts"/><text x="925" y="692" class="mc c">Vitest · frontend</text>
+    <rect x="1008" y="680" width="150" height="24" rx="6" class="pill ts"/><text x="1083" y="692" class="mc c">Playwright · e2e</text>
+  </svg>
